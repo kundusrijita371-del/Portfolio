@@ -1,0 +1,214 @@
+import * as THREE from 'three';
+import './style.css';
+import { CAMERA_PRESETS } from './data/portfolioData.js';
+import { buildCozyRoom } from './scene/roomBuilder.js';
+import { RoomCameraController } from './scene/cameraController.js';
+import { createDialogManager } from './ui/dialogManager.js';
+
+const canvas = document.getElementById('room-canvas');
+const hoverLabel = document.getElementById('hover-label');
+const elevationReadout = document.getElementById('elevation-readout');
+const srAnnouncer = document.getElementById('sr-announcer');
+const heroCard = document.getElementById('hero-card');
+const heroCollapseBtn = document.getElementById('hero-collapse-btn');
+const themeToggleBtn = document.getElementById('theme-toggle');
+
+// --- Renderer & Scene ---
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf6eadc);
+
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 50);
+
+const { interactiveObjects, animated } = buildCozyRoom(scene);
+
+const controller = new RoomCameraController(camera, canvas, (label) => {
+  elevationReadout.textContent = label;
+});
+
+function navigateTo(stationId) {
+  const preset = CAMERA_PRESETS[stationId];
+  if (!preset) return;
+
+  if (stationId === 'projects') {
+    animated.doorTargetAngle = -Math.PI * 0.58;
+  } else if (stationId === 'home') {
+    animated.doorTargetAngle = 0;
+  }
+
+  controller.flyTo(preset.pos, preset.target);
+
+  document.querySelectorAll('.nav-pill').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.nav === stationId);
+  });
+
+  if (stationId !== 'home') {
+    heroCard.classList.add('is-minimized');
+  } else {
+    heroCard.classList.remove('is-minimized');
+  }
+
+  srAnnouncer.textContent = `Moved camera to ${preset.label}`;
+}
+
+const dialogManager = createDialogManager(navigateTo);
+
+// --- Navigation & UI Events ---
+document.querySelectorAll('[data-nav]').forEach((el) => {
+  el.addEventListener('click', () => {
+    const targetId = el.dataset.nav;
+    navigateTo(targetId);
+    if (targetId === 'about' || targetId === 'contact' || targetId === 'memory') {
+      setTimeout(() => dialogManager.open(targetId), 650);
+    }
+  });
+});
+
+document.querySelectorAll('[data-open]').forEach((el) => {
+  el.addEventListener('click', () => dialogManager.open(el.dataset.open));
+});
+
+heroCollapseBtn.addEventListener('click', () => {
+  heroCard.classList.add('is-minimized');
+});
+
+// D-Pad Hold-to-Move (Horizontal & Vertical)
+const moveMap = {
+  left: [-1, 0],
+  right: [1, 0],
+  up: [0, 1],
+  down: [0, -1],
+};
+
+document.querySelectorAll('[data-move]').forEach((btn) => {
+  const [mx, my] = moveMap[btn.dataset.move];
+  const start = (e) => {
+    e.preventDefault();
+    controller.setDpad(mx, my);
+  };
+  const stop = () => controller.setDpad(0, 0);
+
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') start(e);
+  });
+  btn.addEventListener('keyup', stop);
+});
+
+// Day / Night Theme Toggle
+let isNight = false;
+themeToggleBtn.addEventListener('click', () => {
+  isNight = !isNight;
+  document.documentElement.setAttribute('data-theme', isNight ? 'night' : 'day');
+  themeToggleBtn.setAttribute('aria-pressed', String(isNight));
+  themeToggleBtn.setAttribute(
+    'aria-label',
+    isNight ? 'Switch to warm daylight mode' : 'Switch to cozy night mode'
+  );
+
+  scene.background.setHex(isNight ? 0x221a24 : 0xf6eadc);
+  animated.lights.hemiLight.intensity = isNight ? 0.35 : 1.05;
+  animated.lights.sunLight.intensity = isNight ? 0.25 : 1.15;
+  animated.lights.deskLampLight.intensity = isNight ? 2.6 : 1.3;
+  animated.lights.fairyLight.intensity = isNight ? 2.0 : 0.9;
+  animated.windowPaneMat.map = isNight ? animated.dayTextures.night : animated.dayTextures.day;
+  animated.windowPaneMat.needsUpdate = true;
+});
+
+// --- Raycasting for Hover & Click ---
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let hoveredStation = null;
+
+canvas.addEventListener('pointermove', (e) => {
+  if (controller.isDragging) {
+    hoverLabel.hidden = true;
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(interactiveObjects, false);
+
+  if (hits.length > 0) {
+    const hit = hits[0].object;
+    hoveredStation = hit.userData.stationId;
+    hoverLabel.textContent = hit.userData.label;
+    hoverLabel.style.left = `${e.clientX}px`;
+    hoverLabel.style.top = `${e.clientY}px`;
+    hoverLabel.hidden = false;
+    canvas.style.cursor = 'pointer';
+  } else {
+    hoveredStation = null;
+    hoverLabel.hidden = true;
+    canvas.style.cursor = 'grab';
+  }
+});
+
+canvas.addEventListener('click', () => {
+  if (controller.hasDragged) return;
+  if (hoveredStation === 'library-door') {
+    navigateTo('projects');
+    return;
+  }
+  if (hoveredStation) {
+    dialogManager.open(hoveredStation);
+  }
+});
+
+// --- Resize ---
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// --- Animation Loop ---
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  controller.update(dt);
+
+  if (animated.libraryDoorPivot) {
+    const doorLerp = 1 - Math.exp(-3.6 * dt);
+    animated.libraryDoorPivot.rotation.y +=
+      (animated.doorTargetAngle - animated.libraryDoorPivot.rotation.y) * doorLerp;
+  }
+
+  if (!prefersReducedMotion) {
+    if (animated.catBody) {
+      animated.catBody.scale.y = 0.75 + Math.sin(elapsed * 2.1) * 0.04;
+    }
+
+    animated.steamParticles.forEach((p) => {
+      const cycle = (elapsed * 0.45 + p.userData.phase) % 1;
+      p.position.y = p.userData.baseY + cycle * 0.45;
+      p.material.opacity = (1 - cycle) * 0.45;
+    });
+
+    animated.fairyBulbs.forEach((b) => {
+      b.material.emissiveIntensity = (isNight ? 1.15 : 0.7) + Math.sin(elapsed * 2.6 + b.userData.phase) * 0.25;
+    });
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();

@@ -1,0 +1,765 @@
+import * as THREE from 'three';
+import {
+  createCatStickerTexture,
+  createContactPosterTexture,
+  createPolaroidTexture,
+  createPosterTexture,
+  createProjectArtTexture,
+  createRugTexture,
+  createWindowTexture,
+} from './textures.js';
+
+function mat(color, roughness = 0.85, metalness = 0.05) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
+
+function addOutlineBox(w, h, d, color, outlineColor = 0x432c24) {
+  const group = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+
+  const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d));
+  const line = new THREE.LineSegments(
+    edges,
+    new THREE.LineBasicMaterial({ color: outlineColor, transparent: true, opacity: 0.45 })
+  );
+  group.add(line);
+  return group;
+}
+
+function makePottedPlant(scale = 1) {
+  const g = new THREE.Group();
+  const pot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22 * scale, 0.16 * scale, 0.32 * scale, 14),
+    mat(0xd47a6a, 0.8)
+  );
+  pot.position.y = 0.16 * scale;
+  pot.castShadow = true;
+  g.add(pot);
+
+  const leafMat = mat(0x7d996e, 0.75);
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16 * scale, 10, 8),
+      leafMat
+    );
+    leaf.scale.set(1.2, 0.55, 0.85);
+    leaf.position.set(
+      Math.cos(angle) * 0.18 * scale,
+      (0.36 + (i % 2) * 0.1) * scale,
+      Math.sin(angle) * 0.18 * scale
+    );
+    leaf.rotation.y = -angle;
+    leaf.rotation.z = 0.35;
+    leaf.castShadow = true;
+    g.add(leaf);
+  }
+  return g;
+}
+
+export function buildCozyRoom(scene) {
+  const interactiveObjects = [];
+  const animated = {
+    catBody: null,
+    steamParticles: [],
+    fairyBulbs: [],
+    windowPaneMat: null,
+    dayTextures: {},
+    lights: {},
+    libraryDoorPivot: null,
+    doorTargetAngle: 0,
+  };
+
+  function registerInteractive(obj, stationId, label) {
+    obj.traverse((child) => {
+      if (child.isMesh) {
+        child.userData.stationId = stationId;
+        child.userData.label = label;
+        interactiveObjects.push(child);
+      }
+    });
+  }
+
+  // --- Lighting ---
+  const hemiLight = new THREE.HemisphereLight(0xfff5e8, 0xd8bca8, 1.05);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff0dd, 1.15);
+  sunLight.position.set(4.5, 7.5, 5.5);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.near = 1;
+  sunLight.shadow.camera.far = 20;
+  sunLight.shadow.camera.left = -7;
+  sunLight.shadow.camera.right = 7;
+  sunLight.shadow.camera.top = 7;
+  sunLight.shadow.camera.bottom = -7;
+  scene.add(sunLight);
+
+  const deskLampLight = new THREE.PointLight(0xffbe6b, 1.3, 8, 1.5);
+  deskLampLight.position.set(-1.35, 2.0, -0.3);
+  scene.add(deskLampLight);
+
+  const fairyLight = new THREE.PointLight(0xffd28a, 0.9, 9, 1.6);
+  fairyLight.position.set(1.2, 3.8, -4.1);
+  scene.add(fairyLight);
+
+  animated.lights = { hemiLight, sunLight, deskLampLight, fairyLight };
+
+  // --- Room Shell (11 x 5.4 x 10) ---
+  const roomW = 11;
+  const roomH = 5.4;
+  const roomD = 10;
+
+  // Floor
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(roomW, roomD),
+    mat(0xd7b394, 0.9)
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Woven Circular Rug
+  const rug = new THREE.Mesh(
+    new THREE.CircleGeometry(2.35, 48),
+    new THREE.MeshStandardMaterial({ map: createRugTexture(), roughness: 0.95 })
+  );
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(0, 0.015, 0.4);
+  rug.receiveShadow = true;
+  scene.add(rug);
+
+  // Walls (Back, Left, Right)
+  const wallMat = mat(0xf6eadc, 0.92);
+  const wainscotMat = mat(0xebd4c0, 0.88);
+
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), wallMat);
+  backWall.position.set(0, roomH / 2, -roomD / 2);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  const backTrim = new THREE.Mesh(new THREE.BoxGeometry(roomW, 1.05, 0.08), wainscotMat);
+  backTrim.position.set(0, 0.525, -roomD / 2 + 0.04);
+  scene.add(backTrim);
+
+  const leftWallBack = new THREE.Mesh(new THREE.PlaneGeometry(3.5, roomH), wallMat);
+  leftWallBack.rotation.y = Math.PI / 2;
+  leftWallBack.position.set(-roomW / 2, roomH / 2, -3.25);
+  leftWallBack.receiveShadow = true;
+  scene.add(leftWallBack);
+
+  const leftWallFront = new THREE.Mesh(new THREE.PlaneGeometry(4.1, roomH), wallMat);
+  leftWallFront.rotation.y = Math.PI / 2;
+  leftWallFront.position.set(-roomW / 2, roomH / 2, 2.95);
+  leftWallFront.receiveShadow = true;
+  scene.add(leftWallFront);
+
+  const leftWallTop = new THREE.Mesh(new THREE.PlaneGeometry(2.4, roomH - 3.5), wallMat);
+  leftWallTop.rotation.y = Math.PI / 2;
+  leftWallTop.position.set(-roomW / 2, 3.5 + (roomH - 3.5) / 2, -0.3);
+  leftWallTop.receiveShadow = true;
+  scene.add(leftWallTop);
+
+  // Wooden Doorway Frame + Sign into Library
+  const doorFrameLeft = addOutlineBox(0.24, 3.5, 0.14, 0xa8764f);
+  doorFrameLeft.position.set(-roomW / 2, 1.75, -1.5);
+  scene.add(doorFrameLeft);
+
+  const doorFrameRight = addOutlineBox(0.24, 3.5, 0.14, 0xa8764f);
+  doorFrameRight.position.set(-roomW / 2, 1.75, 0.9);
+  scene.add(doorFrameRight);
+
+  const doorFrameTop = addOutlineBox(0.26, 0.18, 2.68, 0xa8764f);
+  doorFrameTop.position.set(-roomW / 2, 3.55, -0.3);
+  scene.add(doorFrameTop);
+
+  const doorSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.75, 0.48),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('Projects Library →', 'Click door or Projects to open!', '#f4d8cf'),
+    })
+  );
+  doorSign.rotation.y = Math.PI / 2;
+  doorSign.position.set(-roomW / 2 + 0.08, 4.15, -0.3);
+  scene.add(doorSign);
+  registerInteractive(doorSign, 'library-door', 'Open Projects Library Door 🚪');
+
+  // Hinged Wooden Door (closed at first, swings open when visiting Projects)
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(-roomW / 2, 0, -1.5);
+  const doorPanel = addOutlineBox(0.12, 3.44, 2.34, 0xb58056);
+  doorPanel.position.set(0, 1.72, 1.17);
+  doorPivot.add(doorPanel);
+
+  // Decorative recessed wood panels
+  const upperInset = addOutlineBox(0.15, 1.15, 1.5, 0x9e6c45);
+  upperInset.position.set(0, 2.45, 1.17);
+  doorPivot.add(upperInset);
+
+  const lowerInset = addOutlineBox(0.15, 1.15, 1.5, 0x9e6c45);
+  lowerInset.position.set(0, 0.95, 1.17);
+  doorPivot.add(lowerInset);
+
+  // Brass Doorknob on both sides
+  const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.3, metalness: 0.65 })
+  );
+  knob.position.set(0.11, 1.62, 2.08);
+  doorPivot.add(knob);
+  const knobBack = knob.clone();
+  knobBack.position.x = -0.11;
+  doorPivot.add(knobBack);
+
+  // Door Plaque
+  const doorPlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.15, 0.52),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('Library ♡', 'Projects Inside', '#f4d8cf'),
+    })
+  );
+  doorPlaque.rotation.y = Math.PI / 2;
+  doorPlaque.position.set(0.085, 2.45, 1.17);
+  doorPivot.add(doorPlaque);
+
+  scene.add(doorPivot);
+  animated.libraryDoorPivot = doorPivot;
+  registerInteractive(doorPivot, 'library-door', 'Projects Library Door (Click to Open 🚪)');
+
+  const leftTrimBack = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 3.5), wainscotMat);
+  leftTrimBack.position.set(-roomW / 2 + 0.04, 0.525, -3.25);
+  scene.add(leftTrimBack);
+
+  const leftTrimFront = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 4.1), wainscotMat);
+  leftTrimFront.position.set(-roomW / 2 + 0.04, 0.525, 2.95);
+  scene.add(leftTrimFront);
+
+  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(roomD, roomH), wallMat);
+  rightWall.rotation.y = -Math.PI / 2;
+  rightWall.position.set(roomW / 2, roomH / 2, 0);
+  rightWall.receiveShadow = true;
+  scene.add(rightWall);
+
+  const rightTrim = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, roomD), wainscotMat);
+  rightTrim.position.set(roomW / 2 - 0.04, 0.525, 0);
+  scene.add(rightTrim);
+
+  // --- CENTER: Cozy Desk (Home + Achievements + Sleeping Cat) ---
+  const deskGroup = new THREE.Group();
+  deskGroup.position.set(0, 0, -0.4);
+  scene.add(deskGroup);
+
+  const deskTop = addOutlineBox(3.4, 0.12, 1.5, 0xc9966b);
+  deskTop.position.set(0, 1.05, 0);
+  deskGroup.add(deskTop);
+
+  [
+    [-1.5, 0.5, -0.6],
+    [1.5, 0.5, -0.6],
+    [-1.5, 0.5, 0.6],
+    [1.5, 0.5, 0.6],
+  ].forEach(([lx, ly, lz]) => {
+    const leg = addOutlineBox(0.12, 1.0, 0.12, 0xa8764f);
+    leg.position.set(lx, ly, lz);
+    deskGroup.add(leg);
+  });
+
+  // Laptop
+  const laptopGroup = new THREE.Group();
+  laptopGroup.position.set(0, 1.12, 0.05);
+  const laptopBase = addOutlineBox(0.86, 0.04, 0.56, 0x8f8894);
+  laptopGroup.add(laptopBase);
+
+  const laptopLid = new THREE.Group();
+  laptopLid.position.set(0, 0.02, -0.27);
+  laptopLid.rotation.x = -0.28;
+  const lidBack = addOutlineBox(0.86, 0.56, 0.03, 0x8f8894);
+  lidBack.position.set(0, 0.28, 0);
+  laptopLid.add(lidBack);
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.76, 0.46),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture("Hey, I'm Srijita!", 'Developer • Doodler • Dreamer', '#f2cfc7'),
+      emissive: 0xffe8d6,
+      emissiveIntensity: 0.25,
+    })
+  );
+  screen.position.set(0, 0.28, 0.018);
+  laptopLid.add(screen);
+
+  const catSticker = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.22, 0.22),
+    new THREE.MeshBasicMaterial({ map: createCatStickerTexture(), transparent: true })
+  );
+  catSticker.rotation.y = Math.PI;
+  catSticker.position.set(0, 0.28, -0.018);
+  laptopLid.add(catSticker);
+
+  laptopGroup.add(laptopLid);
+  deskGroup.add(laptopGroup);
+  registerInteractive(laptopGroup, 'home', "Home Desk — Hey, I'm Srijita! ♡");
+
+  // Cozy Chair in front of desk
+  const chair = new THREE.Group();
+  chair.position.set(0, 0, 0.95);
+  const seat = addOutlineBox(0.75, 0.1, 0.7, 0xe8a598);
+  seat.position.y = 0.65;
+  chair.add(seat);
+  const chairBack = addOutlineBox(0.75, 0.75, 0.1, 0xe8a598);
+  chairBack.position.set(0, 1.05, 0.3);
+  chair.add(chairBack);
+  const chairStem = addOutlineBox(0.12, 0.6, 0.12, 0x5c4338);
+  chairStem.position.y = 0.32;
+  chair.add(chairStem);
+  deskGroup.add(chair);
+
+  // Sleeping Ginger Cat on Desk Left (Coffee Break 404 Easter Egg!)
+  const catGroup = new THREE.Group();
+  catGroup.position.set(-0.95, 1.12, 0.22);
+  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mat(0xe3985b));
+  catBody.scale.set(1.25, 0.75, 0.95);
+  catBody.position.y = 0.14;
+  catBody.castShadow = true;
+  catGroup.add(catBody);
+  animated.catBody = catBody;
+
+  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), mat(0xe8a76e));
+  catHead.position.set(0.2, 0.18, 0.05);
+  catGroup.add(catHead);
+
+  [-0.06, 0.06].forEach((ez) => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 4), mat(0xd98043));
+    ear.position.set(0.2, 0.32, 0.05 + ez);
+    catGroup.add(ear);
+  });
+  deskGroup.add(catGroup);
+  registerInteractive(catGroup, 'coffee', 'Sleeping Cat (Click for a surprise 💤)');
+
+  // Desk Lamp
+  const lamp = new THREE.Group();
+  lamp.position.set(-1.35, 1.12, -0.35);
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 14), mat(0x5c4338));
+  lamp.add(lampBase);
+  const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.65, 8), mat(0x5c4338));
+  lampArm.position.y = 0.34;
+  lamp.add(lampArm);
+  const lampShade = new THREE.Mesh(
+    new THREE.ConeGeometry(0.22, 0.24, 16, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xf4d8cf, emissive: 0xffb86b, emissiveIntensity: 0.4, side: THREE.DoubleSide })
+  );
+  lampShade.position.set(0.08, 0.66, 0);
+  lampShade.rotation.z = -0.25;
+  lamp.add(lampShade);
+  deskGroup.add(lamp);
+
+  // Coffee Mug + Steam
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.15, 14), mat(0xfffaf4));
+  mug.position.set(0.68, 1.19, 0.32);
+  mug.castShadow = true;
+  deskGroup.add(mug);
+
+  for (let i = 0; i < 4; i++) {
+    const steam = new THREE.Mesh(
+      new THREE.SphereGeometry(0.03, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+    );
+    steam.position.set(0.68 + (i % 2) * 0.02, 1.32 + i * 0.1, 0.32);
+    steam.userData.baseY = 1.32;
+    steam.userData.phase = i * 1.4;
+    deskGroup.add(steam);
+    animated.steamParticles.push(steam);
+  }
+
+  // Stacked Books + Golden Trophy (Achievements) on Desk Right
+  const achGroup = new THREE.Group();
+  achGroup.position.set(1.18, 1.12, -0.1);
+  const bookColors = [0x8e6b5d, 0x7f9a71, 0xd97c6c, 0x6c8299];
+  bookColors.forEach((col, idx) => {
+    const book = addOutlineBox(0.54, 0.09, 0.38, col);
+    book.position.y = 0.045 + idx * 0.092;
+    book.rotation.y = (idx % 2 === 0 ? 1 : -1) * 0.08;
+    achGroup.add(book);
+  });
+
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.35, metalness: 0.5 });
+  const trophyCup = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.08, 0.24, 14), goldMat);
+  trophyCup.position.y = 0.56;
+  trophyCup.castShadow = true;
+  achGroup.add(trophyCup);
+  const trophyStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.12, 10), goldMat);
+  trophyStem.position.y = 0.41;
+  achGroup.add(trophyStem);
+  deskGroup.add(achGroup);
+  registerInteractive(achGroup, 'achievements', 'Achievements — Trophy & Books 🏆');
+
+  // --- ADJACENT LIBRARY ROOM (x = -5.5 to -13.5): Laptop Desk & 4 Project Frames ---
+  const libW = 8.0;
+  const libCenterX = -roomW / 2 - libW / 2; // -9.5
+
+  const libFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(libW, roomD),
+    mat(0xc9a07b, 0.88)
+  );
+  libFloor.rotation.x = -Math.PI / 2;
+  libFloor.position.set(libCenterX, 0.005, 0);
+  libFloor.receiveShadow = true;
+  scene.add(libFloor);
+
+  // Runner rug leading through doorway into library
+  const runnerRug = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 1.8),
+    mat(0xe8c4b8, 0.95)
+  );
+  runnerRug.rotation.x = -Math.PI / 2;
+  runnerRug.position.set(-7.6, 0.015, -0.3);
+  runnerRug.receiveShadow = true;
+  scene.add(runnerRug);
+
+  const libWallMat = mat(0xf3e4d3, 0.92);
+  const libFarWall = new THREE.Mesh(new THREE.PlaneGeometry(roomD, roomH), libWallMat);
+  libFarWall.rotation.y = Math.PI / 2;
+  libFarWall.position.set(-roomW / 2 - libW, roomH / 2, 0);
+  libFarWall.receiveShadow = true;
+  scene.add(libFarWall);
+
+  const libBackWall = new THREE.Mesh(new THREE.PlaneGeometry(libW, roomH), libWallMat);
+  libBackWall.position.set(libCenterX, roomH / 2, -roomD / 2);
+  libBackWall.receiveShadow = true;
+  scene.add(libBackWall);
+
+  const libFrontWall = new THREE.Mesh(new THREE.PlaneGeometry(libW, roomH), libWallMat);
+  libFrontWall.rotation.y = Math.PI;
+  libFrontWall.position.set(libCenterX, roomH / 2, roomD / 2);
+  libFrontWall.receiveShadow = true;
+  scene.add(libFrontWall);
+
+  // Library warm light
+  const libLight = new THREE.PointLight(0xffd699, 1.35, 12, 1.4);
+  libLight.position.set(-9.5, 4.1, -0.3);
+  scene.add(libLight);
+
+  // Tall Library Bookcases along back & front library walls
+  function makeBookcase(x, z, rotY = 0) {
+    const bc = new THREE.Group();
+    bc.position.set(x, 0, z);
+    bc.rotation.y = rotY;
+    const frame = addOutlineBox(2.6, 3.2, 0.55, 0x9c6e49);
+    frame.position.y = 1.6;
+    bc.add(frame);
+
+    const spineColors = [0xd97c6c, 0x7f9a71, 0x6c8299, 0xe6b35c, 0xb88ea8];
+    for (let shelf = 0; shelf < 3; shelf++) {
+      const sy = 0.65 + shelf * 0.85;
+      for (let b = 0; b < 9; b++) {
+        const bh = 0.42 + ((b + shelf) % 3) * 0.08;
+        const book = addOutlineBox(0.18, bh, 0.34, spineColors[(b + shelf) % spineColors.length]);
+        book.position.set(-1.0 + b * 0.25, sy + bh / 2, 0.14);
+        bc.add(book);
+      }
+    }
+    scene.add(bc);
+  }
+  makeBookcase(-8.4, -4.55, 0);
+  makeBookcase(-11.4, -4.55, 0);
+  makeBookcase(-9.8, 4.55, Math.PI);
+
+  // Library Laptop Desk
+  const libDesk = new THREE.Group();
+  libDesk.position.set(-10.1, 0, -0.3);
+  libDesk.rotation.y = Math.PI / 2;
+
+  const libDeskTop = addOutlineBox(2.6, 0.12, 1.25, 0xb8835a);
+  libDeskTop.position.y = 1.05;
+  libDesk.add(libDeskTop);
+  [
+    [-1.1, 0.5, -0.5],
+    [1.1, 0.5, -0.5],
+    [-1.1, 0.5, 0.5],
+    [1.1, 0.5, 0.5],
+  ].forEach(([lx, ly, lz]) => {
+    const leg = addOutlineBox(0.1, 1.0, 0.1, 0x8f623e);
+    leg.position.set(lx, ly, lz);
+    libDesk.add(leg);
+  });
+
+  // Library Laptop
+  const libLaptop = new THREE.Group();
+  libLaptop.position.set(0, 1.12, 0.05);
+  libLaptop.add(addOutlineBox(0.8, 0.04, 0.52, 0x7b7582));
+  const libLid = new THREE.Group();
+  libLid.position.set(0, 0.02, -0.25);
+  libLid.rotation.x = -0.25;
+  const libLidBack = addOutlineBox(0.8, 0.52, 0.03, 0x7b7582);
+  libLidBack.position.y = 0.26;
+  libLid.add(libLidBack);
+  const libScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.72, 0.44),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('Projects Library', 'Nexus • Tic tac toe • To do list • Liferpg', '#dbe7f2'),
+      emissive: 0xffe8d6,
+      emissiveIntensity: 0.25,
+    })
+  );
+  libScreen.position.set(0, 0.26, 0.018);
+  libLid.add(libScreen);
+  libLaptop.add(libLid);
+  libDesk.add(libLaptop);
+
+  // Library Chair
+  const libChair = new THREE.Group();
+  libChair.position.set(0, 0, 0.85);
+  const libSeat = addOutlineBox(0.7, 0.1, 0.65, 0x7f9a71);
+  libSeat.position.y = 0.65;
+  libChair.add(libSeat);
+  const libBack = addOutlineBox(0.7, 0.7, 0.1, 0x7f9a71);
+  libBack.position.set(0, 1.02, 0.28);
+  libChair.add(libBack);
+  const libStem = addOutlineBox(0.1, 0.6, 0.1, 0x5c4338);
+  libStem.position.y = 0.32;
+  libChair.add(libStem);
+  libDesk.add(libChair);
+
+  scene.add(libDesk);
+  registerInteractive(libDesk, 'projects', 'Library Laptop Desk — My Projects 💻');
+
+  // 4 Project Frames on Library Far Wall: Nexus, Tic tac toe, To do list, Liferpg
+  const libraryProjects = [
+    { id: 'project-nexus', name: 'Nexus', tag: 'AI-Powered Smart Campus Ecosystem.', bg: '#f4d8cf', icon: 'nexus', z: -3.15 },
+    { id: 'project-tictactoe', name: 'Tic tac toe', tag: 'Interactive Two-Player Strategy Game.', bg: '#d4e2ec', icon: 'tictactoe', z: -1.25 },
+    { id: 'project-todolist', name: 'To do list', tag: 'Sleek Daily Task Organizer.', bg: '#dbe7cf', icon: 'todolist', z: 0.65 },
+    { id: 'project-liferpg', name: 'Liferpg', tag: 'Gamified Habit & Quest Tracker.', bg: '#f6dfcf', icon: 'liferpg', z: 2.55 },
+  ];
+
+  libraryProjects.forEach((proj) => {
+    const frameGroup = new THREE.Group();
+    frameGroup.position.set(-roomW / 2 - libW + 0.08, 2.55, proj.z);
+    frameGroup.rotation.y = Math.PI / 2;
+
+    const frame = addOutlineBox(1.52, 1.72, 0.08, 0xa8764f);
+    frameGroup.add(frame);
+
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.34, 1.54),
+      new THREE.MeshStandardMaterial({
+        map: createProjectArtTexture(proj.name, proj.tag, proj.bg, proj.icon),
+        roughness: 0.7,
+      })
+    );
+    art.position.z = 0.045;
+    frameGroup.add(art);
+
+    scene.add(frameGroup);
+    registerInteractive(frameGroup, proj.id, `${proj.name} — Click for Info, Live Demo & Repo →`);
+  });
+
+  // Lower Left (Front of Doorway): Skills Pegboard & Shelf
+  const skillsGroup = new THREE.Group();
+  skillsGroup.position.set(-roomW / 2 + 0.36, 0, 2.75);
+  const shelfUnit = addOutlineBox(0.65, 1.65, 1.9, 0xe8d0ba);
+  shelfUnit.position.y = 0.825;
+  skillsGroup.add(shelfUnit);
+
+  const skillsPoster = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.6, 1.05),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('My Skills ♡', 'C, C++, JS, Python • React, Tailwind • Git, Figma • AI/ML & Web3', '#d7e5cf'),
+    })
+  );
+  skillsPoster.rotation.y = Math.PI / 2;
+  skillsPoster.position.set(0.34, 1.15, 0);
+  skillsGroup.add(skillsPoster);
+
+  // Headphones on top of Skills shelf
+  const hpGroup = new THREE.Group();
+  hpGroup.position.set(0, 1.82, -0.4);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 20, Math.PI), mat(0xd97c6c));
+  hpGroup.add(band);
+  [-0.16, 0.16].forEach((hx) => {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), mat(0x432c24));
+    cup.rotation.z = Math.PI / 2;
+    cup.position.set(hx, 0, 0);
+    hpGroup.add(cup);
+  });
+  skillsGroup.add(hpGroup);
+  scene.add(skillsGroup);
+  registerInteractive(skillsGroup, 'skills', 'My Skills — Languages & Tools 🎧');
+
+  // --- BACK WALL: Twinkling Fairy Lights + Cozy Window in front of Desk Laptop ---
+  // Fairy lights string draped above the window
+  const fairyGroup = new THREE.Group();
+  fairyGroup.position.set(0, 4.35, -roomD / 2 + 0.12);
+  for (let i = 0; i < 13; i++) {
+    const bx = -2.7 + i * 0.45;
+    const by = 0.25 - Math.sin((i / 12) * Math.PI) * 0.22;
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffc857, emissiveIntensity: 0.85 })
+    );
+    bulb.position.set(bx, by, 0.05);
+    bulb.userData.phase = i * 0.7;
+    fairyGroup.add(bulb);
+    animated.fairyBulbs.push(bulb);
+  }
+  scene.add(fairyGroup);
+
+  // Cozy Studio Window directly in front of the desk laptop
+  const winGroup = new THREE.Group();
+  winGroup.position.set(0, 2.75, -roomD / 2 + 0.08);
+
+  const winFrame = addOutlineBox(3.1, 2.5, 0.12, 0xfffaf4);
+  winGroup.add(winFrame);
+
+  animated.dayTextures.day = createWindowTexture(false);
+  animated.dayTextures.night = createWindowTexture(true);
+  animated.windowPaneMat = new THREE.MeshBasicMaterial({ map: animated.dayTextures.day });
+  const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.75, 2.15), animated.windowPaneMat);
+  winGlass.position.z = 0.065;
+  winGroup.add(winGlass);
+
+  // Window crossbars
+  const vBar = addOutlineBox(0.07, 2.15, 0.04, 0xfffaf4);
+  vBar.position.z = 0.075;
+  winGroup.add(vBar);
+  const hBar = addOutlineBox(2.75, 0.07, 0.04, 0xfffaf4);
+  hBar.position.z = 0.075;
+  winGroup.add(hBar);
+
+  // Wooden Windowsill
+  const winSill = addOutlineBox(3.4, 0.1, 0.36, 0xc9966b);
+  winSill.position.set(0, -1.28, 0.14);
+  winGroup.add(winSill);
+
+  // Soft Cozy Curtains on left & right of the window
+  const curtainMat = mat(0xf4d8cf, 0.9);
+  [-1.58, 1.58].forEach((cx) => {
+    const curtain = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.75, 0.16), curtainMat);
+    curtain.position.set(cx, -0.05, 0.12);
+    curtain.castShadow = true;
+    winGroup.add(curtain);
+  });
+
+  // Curtain rod
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.8, 10), mat(0x5c4338));
+  rod.rotation.z = Math.PI / 2;
+  rod.position.set(0, 1.38, 0.14);
+  winGroup.add(rod);
+
+  // Tiny plant on windowsill
+  const sillPlant = makePottedPlant(0.55);
+  sillPlant.position.set(1.05, -1.23, 0.16);
+  winGroup.add(sillPlant);
+
+  scene.add(winGroup);
+
+  // Polaroid-style Contact Me Poster beside the window on the back wall
+  const wallContactPoster = new THREE.Group();
+  wallContactPoster.position.set(2.95, 2.68, -roomD / 2 + 0.08);
+  wallContactPoster.rotation.z = -0.04;
+
+  const posterBacking = addOutlineBox(1.58, 2.02, 0.04, 0xfff5ea);
+  wallContactPoster.add(posterBacking);
+
+  const posterFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.52, 1.94),
+    new THREE.MeshStandardMaterial({ map: createContactPosterTexture(), roughness: 0.75 })
+  );
+  posterFace.position.z = 0.024;
+  wallContactPoster.add(posterFace);
+
+  scene.add(wallContactPoster);
+  registerInteractive(wallContactPoster, 'contact', 'Contact Me ♡ — Click to open');
+
+  // --- RIGHT WALL: Standing Canvas Easel ("My Memory Wall") + Contact Desk ---
+
+  // Standing Canvas Board with Stand ("My Memory Wall ♡")
+  const easelGroup = new THREE.Group();
+  easelGroup.position.set(4.1, 0, -2.0);
+  easelGroup.rotation.y = -Math.PI / 3;
+
+  const leftLeg = addOutlineBox(0.09, 2.25, 0.09, 0xa8764f);
+  leftLeg.position.set(-0.55, 1.08, 0.04);
+  leftLeg.rotation.z = -0.14;
+  leftLeg.rotation.x = -0.14;
+  easelGroup.add(leftLeg);
+
+  const rightLeg = addOutlineBox(0.09, 2.25, 0.09, 0xa8764f);
+  rightLeg.position.set(0.55, 1.08, 0.04);
+  rightLeg.rotation.z = 0.14;
+  rightLeg.rotation.x = -0.14;
+  easelGroup.add(rightLeg);
+
+  const backLeg = addOutlineBox(0.09, 2.2, 0.09, 0x8f623e);
+  backLeg.position.set(0, 1.05, -0.35);
+  backLeg.rotation.x = 0.28;
+  easelGroup.add(backLeg);
+
+  const easelTray = addOutlineBox(1.85, 0.08, 0.18, 0xa8764f);
+  easelTray.position.set(0, 0.92, 0.08);
+  easelGroup.add(easelTray);
+
+  const easelBoard = addOutlineBox(1.85, 1.35, 0.07, 0xc9966b);
+  easelBoard.position.set(0, 1.62, 0.0);
+  easelBoard.rotation.x = -0.14;
+  easelGroup.add(easelBoard);
+
+  const artCanvas = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.72, 1.22),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('My Memory Wall ♡', 'Polaroids & Favourite Moments — Click to open!', '#f4d8cf'),
+    })
+  );
+  artCanvas.position.set(0, 1.62, 0.042);
+  artCanvas.rotation.x = -0.14;
+  easelGroup.add(artCanvas);
+
+  scene.add(easelGroup);
+  registerInteractive(easelGroup, 'memory', 'My Memory Wall ♡ — Click to open');
+
+  // Contact Letter Desk
+  const contactGroup = new THREE.Group();
+  contactGroup.position.set(4.3, 0, 1.6);
+  contactGroup.rotation.y = -Math.PI / 2;
+  const sideTable = addOutlineBox(1.6, 0.95, 0.9, 0xe8d0ba);
+  sideTable.position.y = 0.475;
+  contactGroup.add(sideTable);
+
+  // Envelope with pink heart seal
+  const envelope = addOutlineBox(0.85, 0.06, 0.56, 0xfffaf4);
+  envelope.position.set(0, 0.99, 0.05);
+  envelope.rotation.y = 0.12;
+  contactGroup.add(envelope);
+  const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 12), mat(0xdf8272));
+  seal.position.set(0, 1.03, 0.05);
+  contactGroup.add(seal);
+
+  const contactPoster = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.4, 0.9),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture("Let's Connect! ♡", 'srijita@gmail.com • GitHub • LinkedIn', '#f2cfc7'),
+    })
+  );
+  contactPoster.position.set(0, 1.65, -0.35);
+  contactGroup.add(contactPoster);
+  scene.add(contactGroup);
+  registerInteractive(contactGroup, 'contact', "Let's Connect! — Send a Message 💌");
+
+  // --- Potted Plants in Room Corners ---
+  const p1 = makePottedPlant(1.3);
+  p1.position.set(-4.4, 0, -4.1);
+  scene.add(p1);
+
+  const p2 = makePottedPlant(1.1);
+  p2.position.set(4.4, 0, -4.0);
+  scene.add(p2);
+
+  const p3 = makePottedPlant(0.95);
+  p3.position.set(-4.3, 0, 3.3);
+  scene.add(p3);
+
+  return { interactiveObjects, animated };
+}

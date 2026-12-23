@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code &amp; Doodles ♡ | Srijita's 3D Room Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a href="#room-canvas" class="skip-link visually-hidden">Skip to 3D room</a>
+
+  <header class="top-bar">
+    <button type="button" class="brand-btn" data-nav="home" aria-label="Code and Doodles Home">
+      <svg class="cat-icon" viewBox="0 0 48 44" aria-hidden="true">
+        <path d="M8 16 L6 4 L17 11 Q24 9 31 11 L42 4 L40 16 Q44 22 42 30 Q38 40 24 40 Q10 40 6 30 Q4 22 8 16 Z" fill="var(--surface-card)" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="17" cy="23" r="2.2" fill="var(--ink)"/>
+        <circle cx="31" cy="23" r="2.2" fill="var(--ink)"/>
+        <path d="M22 27 L24 29 L26 27" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 24 L9 25 M2 28 L9 28 M46 24 L39 25 M46 28 L39 28" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text">Code &amp; Doodles <span aria-hidden="true">♡</span></span>
+    </button>
+
+    <nav class="main-nav" aria-label="Portfolio sections">
+      <ul role="list">
+        <li><button type="button" class="nav-pill is-active" data-nav="home">Home</button></li>
+        <li><button type="button" class="nav-pill" data-nav="about">About</button></li>
+        <li><button type="button" class="nav-pill" data-nav="projects">Projects</button></li>
+        <li><button type="button" class="nav-pill" data-nav="achievements">Achievements</button></li>
+        <li><button type="button" class="nav-pill" data-nav="skills">Skills</button></li>
+        <li><button type="button" class="nav-pill" data-nav="memory">Memory Wall</button></li>
+        <li><button type="button" class="nav-pill" data-nav="contact">Contact</button></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" aria-label="Switch to cozy night mode">
+        <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="room-stage">
+    <canvas id="room-canvas" tabindex="-1" aria-label="Interactive 3D cozy studio room portfolio. Use arrow keys or WASD to move horizontally and vertically, drag to look around, and click objects to open details."></canvas>
+
+    <!-- Floating Hero Intro Card (dismissible / collapsible) -->
+    <aside id="hero-card" class="hero-card" aria-label="Welcome card">
+      <button type="button" id="hero-collapse-btn" class="hero-close" aria-label="Minimize welcome card" title="Minimize">×</button>
+      <p class="hero-eyebrow">Welcome to my 3D studio ♡</p>
+      <h1 class="hero-title">Hey, I'm <span>Srijita!</span> ♡</h1>
+      <p class="hero-sub">Developer. Doodler. Dreamer.</p>
+      <p class="hero-desc">A little world of code, creativity and chaos ♡</p>
+      <div class="hero-ctas">
+        <button type="button" class="btn-primary" data-nav="projects">Explore My Work →</button>
+        <button type="button" class="btn-secondary" data-open="about">About Me ♡</button>
+      </div>
+    </aside>
+
+    <!-- Hover Tooltip -->
+    <div id="hover-label" class="hover-label" hidden aria-hidden="true"></div>
+
+    <!-- Bottom-Left: Quick Room Stations + Elevation -->
+    <div class="hud-left">
+      <div class="elevation-pill" aria-live="polite">
+        <span class="elev-dot" aria-hidden="true"></span>
+        <span id="elevation-readout">Desk Level</span>
+      </div>
+      <div class="quick-stations" role="group" aria-label="More room corners">
+        <button type="button" class="mini-pill" data-nav="creative">Creative Side</button>
+        <button type="button" class="mini-pill" data-nav="communities">Communities</button>
+        <button type="button" class="mini-pill" data-nav="home">Reset View</button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Horizontal & Vertical Movement Pad -->
+    <div class="hud-controls" role="group" aria-label="Move camera horizontally and vertically">
+      <div class="dpad">
+        <button type="button" class="dpad-btn dpad-up" data-move="up" aria-label="Move up vertically">↑</button>
+        <button type="button" class="dpad-btn dpad-left" data-move="left" aria-label="Move left horizontally">←</button>
+        <button type="button" class="dpad-btn dpad-center" data-nav="home" aria-label="Center room view">♡</button>
+        <button type="button" class="dpad-btn dpad-right" data-move="right" aria-label="Move right horizontally">→</button>
+        <button type="button" class="dpad-btn dpad-down" data-move="down" aria-label="Move down vertically">↓</button>
+      </div>
+      <p class="controls-hint">Drag to look • WASD / Arrows to move H &amp; V • Click items</p>
+    </div>
+  </main>
+
+  <!-- Native Accessible Modal Dialog -->
+  <dialog id="station-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div class="dialog-badge" id="dialog-badge">Studio Corner</div>
+        <button type="button" id="dialog-close" class="dialog-close-btn" aria-label="Close dialog" autofocus>✕</button>
+      </div>
+      <h1 id="dialog-title" class="dialog-title">Section</h1>
+      <div id="dialog-body" class="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
