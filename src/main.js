@@ -37,7 +37,7 @@ function navigateTo(stationId) {
   const preset = CAMERA_PRESETS[stationId];
   if (!preset) return;
 
-  if (stationId === 'projects') {
+  if (stationId === 'projects' || stationId === 'academics') {
     animated.doorTargetAngle = -Math.PI * 0.58;
   } else if (stationId === 'home') {
     animated.doorTargetAngle = 0;
@@ -65,7 +65,7 @@ document.querySelectorAll('[data-nav]').forEach((el) => {
   el.addEventListener('click', () => {
     const targetId = el.dataset.nav;
     navigateTo(targetId);
-    if (targetId === 'about' || targetId === 'contact' || targetId === 'memory') {
+    if (targetId === 'about' || targetId === 'contact' || targetId === 'memory' || targetId === 'academics' || targetId === 'skills') {
       setTimeout(() => dialogManager.open(targetId), 650);
     }
   });
@@ -145,7 +145,12 @@ canvas.addEventListener('pointermove', (e) => {
   if (hits.length > 0) {
     const hit = hits[0].object;
     hoveredStation = hit.userData.stationId;
-    hoverLabel.textContent = hit.userData.label;
+    hoverLabel.textContent =
+      hoveredStation === 'window'
+        ? animated.windowOpen
+          ? 'Click to close window 🪟'
+          : 'Click to open window 🪟'
+        : hit.userData.label;
     hoverLabel.style.left = `${e.clientX}px`;
     hoverLabel.style.top = `${e.clientY}px`;
     hoverLabel.hidden = false;
@@ -161,6 +166,20 @@ canvas.addEventListener('click', () => {
   if (controller.hasDragged) return;
   if (hoveredStation === 'library-door') {
     navigateTo('projects');
+    return;
+  }
+  if (hoveredStation === 'window') {
+    animated.windowOpen = !animated.windowOpen;
+    animated.windowTargetAngle = animated.windowOpen ? Math.PI * 0.56 : 0;
+    hoverLabel.textContent = animated.windowOpen
+      ? 'Click to close window 🪟'
+      : 'Click to open window 🪟';
+    srAnnouncer.textContent = animated.windowOpen ? 'Window opened' : 'Window closed';
+    return;
+  }
+  if (hoveredStation === 'academics') {
+    navigateTo('academics');
+    setTimeout(() => dialogManager.open('academics'), 700);
     return;
   }
   if (hoveredStation) {
@@ -192,6 +211,14 @@ function animate() {
       (animated.doorTargetAngle - animated.libraryDoorPivot.rotation.y) * doorLerp;
   }
 
+  if (animated.windowLeftPivot && animated.windowRightPivot) {
+    const winLerp = 1 - Math.exp(-4.2 * dt);
+    animated.windowLeftPivot.rotation.y +=
+      (-animated.windowTargetAngle - animated.windowLeftPivot.rotation.y) * winLerp;
+    animated.windowRightPivot.rotation.y +=
+      (animated.windowTargetAngle - animated.windowRightPivot.rotation.y) * winLerp;
+  }
+
   if (!prefersReducedMotion) {
     if (animated.catBody) {
       animated.catBody.scale.y = 0.75 + Math.sin(elapsed * 2.1) * 0.04;
@@ -205,6 +232,12 @@ function animate() {
 
     animated.fairyBulbs.forEach((b) => {
       b.material.emissiveIntensity = (isNight ? 1.15 : 0.7) + Math.sin(elapsed * 2.6 + b.userData.phase) * 0.25;
+    });
+
+    animated.hangingStars.forEach((pivot) => {
+      pivot.rotation.z = Math.sin(elapsed * 1.1 + pivot.userData.phase) * 0.08;
+      pivot.userData.starMat.emissiveIntensity =
+        (isNight ? 0.95 : 0.35) + Math.sin(elapsed * 2.0 + pivot.userData.phase) * 0.12;
     });
   }
 

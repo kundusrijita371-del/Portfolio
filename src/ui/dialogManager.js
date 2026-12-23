@@ -1,4 +1,5 @@
 import { PORTFOLIO_SECTIONS } from '../data/portfolioData.js';
+import { SKILL_LOGOS } from './skillLogos.js';
 
 export function createDialogManager(onNavigateStation) {
   const dialog = document.getElementById('station-dialog');
@@ -135,16 +136,27 @@ export function createDialogManager(onNavigateStation) {
       case 'skills':
         return `
           <p class="dialog-lead">${section.lead}</p>
-          <div class="cards-grid">
+          <div class="periodic-groups">
             ${section.groups
               .map(
                 (g) => `
-              <div class="doodle-card">
-                <h2>${g.category}</h2>
-                <div class="tag-row">
-                  ${g.items.map((skill) => `<span class="tag-chip">${skill}</span>`).join('')}
+              <section class="periodic-section">
+                <h2 class="periodic-cat">${g.category}</h2>
+                <div class="periodic-grid">
+                  ${g.elements
+                    .map(
+                      (el) => `
+                    <div class="element-tile tone-${g.tone}">
+                      <span class="el-num">${el.num}</span>
+                      <div class="el-logo">${SKILL_LOGOS[el.sym] || ''}</div>
+                      <strong class="el-name">${el.name}</strong>
+                      <span class="el-sym">${el.sym}</span>
+                    </div>
+                  `
+                    )
+                    .join('')}
                 </div>
-              </div>
+              </section>
             `
               )
               .join('')}
@@ -251,6 +263,75 @@ export function createDialogManager(onNavigateStation) {
           </div>
         `;
 
+      case 'academics':
+        return `
+          <div class="academic-parchment">
+            <span class="washi-tape gingham-tape" aria-hidden="true"></span>
+            <span class="push-pin pin-left" aria-hidden="true"></span>
+            <span class="push-pin pin-right" aria-hidden="true"></span>
+
+            <div class="parchment-head">
+              <h2 class="parchment-title">${section.title}</h2>
+              <p class="parchment-motto">${section.motto.replace('\n', '<br>')}</p>
+            </div>
+
+            <div class="roadmap-canvas">
+              <svg class="winding-road-svg" viewBox="0 0 820 260" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 35 155 C 145 155, 165 215, 290 205 C 405 195, 420 120, 520 125 C 625 130, 680 185, 765 130 C 815 98, 765 48, 635 58"
+                  fill="none" stroke="#432c24" stroke-width="32" stroke-linecap="round" />
+                <path d="M 35 155 C 145 155, 165 215, 290 205 C 405 195, 420 120, 520 125 C 625 130, 680 185, 765 130 C 815 98, 765 48, 635 58"
+                  fill="none" stroke="#85746e" stroke-width="25" stroke-linecap="round" />
+                <path d="M 35 155 C 145 155, 165 215, 290 205 C 405 195, 420 120, 520 125 C 625 130, 680 185, 765 130 C 815 98, 765 48, 635 58"
+                  fill="none" stroke="#fff7ec" stroke-width="2.5" stroke-dasharray="10 10" stroke-linecap="round" />
+              </svg>
+
+              <div class="roadmap-stops-grid">
+                ${section.milestones
+                  .map(
+                    (m, idx) => `
+                  <button type="button" class="road-stop stop-${idx + 1} road-stop-btn" data-milestone="${m.id}" aria-label="View marks for ${m.title}">
+                    <span class="stop-art" aria-hidden="true">${m.icon}</span>
+                    <span class="stop-pill">
+                      <strong>${m.title}</strong>
+                      <span>${m.years}</span>
+                    </span>
+                    <span class="stop-place">${m.place}</span>
+                    <span class="stop-caption">${m.desc}</span>
+                    <span class="stop-tap-hint">Click for marks ↗</span>
+                  </button>
+                `
+                  )
+                  .join('')}
+
+                <article class="road-stop stop-goals">
+                  <div class="stop-art" aria-hidden="true">✨</div>
+                  <div class="stop-pill future-more-pill">
+                    <strong>${section.futureEndText}</strong>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Small Marks Pop-up inside Academic Roadmap -->
+              <div id="marks-popup" class="marks-popup" hidden role="region" aria-live="polite">
+                <div class="marks-popup-head">
+                  <strong id="marks-popup-title">Marks</strong>
+                  <button type="button" id="marks-popup-close" class="marks-close-btn" aria-label="Close marks popup">✕</button>
+                </div>
+                <div id="marks-popup-tabs" class="marks-tabs" hidden></div>
+                <ul id="marks-popup-list" class="marks-list"></ul>
+              </div>
+            </div>
+
+            <div class="parchment-footer">
+              <div class="cat-books-doodle" aria-hidden="true">🐱💤 📚</div>
+              <div class="sticky-note pink-note excited-note">
+                <span class="washi-tape small-tape" aria-hidden="true"></span>
+                <p>${section.stickyNote.replace('\n', '<br>')}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
       case 'coffee':
         return `
           <p class="dialog-lead">${section.lead}</p>
@@ -294,7 +375,7 @@ export function createDialogManager(onNavigateStation) {
     const section = PORTFOLIO_SECTIONS[stationId];
     if (!section) return;
     dialog.classList.toggle('dialog-wide', stationId === 'about' || stationId === 'projects');
-    dialog.classList.toggle('dialog-broad', stationId === 'contact');
+    dialog.classList.toggle('dialog-broad', stationId === 'contact' || stationId === 'academics');
     dialog.classList.toggle('dialog-fullscreen', stationId === 'memory');
     badgeEl.textContent = section.badge;
     titleEl.textContent = section.title;
@@ -305,6 +386,60 @@ export function createDialogManager(onNavigateStation) {
         open(`project-${btn.dataset.openProject}`);
       });
     });
+
+    const marksPopup = bodyEl.querySelector('#marks-popup');
+    if (marksPopup) {
+      const marksTitle = bodyEl.querySelector('#marks-popup-title');
+      const marksTabs = bodyEl.querySelector('#marks-popup-tabs');
+      const marksList = bodyEl.querySelector('#marks-popup-list');
+      const marksClose = bodyEl.querySelector('#marks-popup-close');
+
+      marksClose.addEventListener('click', () => {
+        marksPopup.hidden = true;
+      });
+
+      const renderMarksRows = (items) => {
+        marksList.innerHTML = items
+          .map((row) => `<li><span>${row.label}</span><strong>${row.value}</strong></li>`)
+          .join('');
+      };
+
+      bodyEl.querySelectorAll('[data-milestone]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ms = PORTFOLIO_SECTIONS.academics.milestones.find(
+            (m) => m.id === btn.dataset.milestone
+          );
+          if (!ms) return;
+          marksTitle.textContent = ms.marksTitle;
+
+          if (ms.tabs && ms.tabs.length > 0) {
+            marksTabs.hidden = false;
+            marksTabs.innerHTML = ms.tabs
+              .map(
+                (tab, i) =>
+                  `<button type="button" class="marks-tab-btn ${i === 0 ? 'is-active' : ''}" data-tab-id="${tab.id}">${tab.label}</button>`
+              )
+              .join('');
+            renderMarksRows(ms.tabs[0].items);
+
+            marksTabs.querySelectorAll('.marks-tab-btn').forEach((tBtn) => {
+              tBtn.addEventListener('click', () => {
+                marksTabs.querySelectorAll('.marks-tab-btn').forEach((b) => b.classList.remove('is-active'));
+                tBtn.classList.add('is-active');
+                const chosen = ms.tabs.find((t) => t.id === tBtn.dataset.tabId);
+                if (chosen) renderMarksRows(chosen.items);
+              });
+            });
+          } else {
+            marksTabs.hidden = true;
+            marksTabs.innerHTML = '';
+            renderMarksRows(ms.marks || []);
+          }
+
+          marksPopup.hidden = false;
+        });
+      });
+    }
 
     bodyEl.querySelectorAll('[data-jump]').forEach((btn) => {
       btn.addEventListener('click', () => {

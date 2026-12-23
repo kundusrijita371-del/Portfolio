@@ -19,10 +19,15 @@ export const CAMERA_PRESETS = {
     target: [1.3, 1.55, -0.3],
     label: 'Trophy & Bookshelf',
   },
+  academics: {
+    pos: [-9.8, 1.95, -0.6],
+    target: [-9.8, 1.7, -4.55],
+    label: 'Library Bookshelf (Academics)',
+  },
   skills: {
-    pos: [-1.4, 1.85, 2.6],
-    target: [-5.0, 1.45, 2.7],
-    label: 'Skills Pegboard (Lower Left Wall)',
+    pos: [-2.4, 2.65, -0.5],
+    target: [-2.95, 2.68, -4.8],
+    label: 'Periodic Table of Skills (Beside Window)',
   },
   memory: {
     pos: [1.3, 2.05, -0.3],
@@ -156,15 +161,32 @@ export const PORTFOLIO_SECTIONS = {
     type: 'achievements',
   },
   skills: {
-    badge: 'My Skills',
+    badge: 'Periodic Table of Skills',
     title: 'My Skills ♡',
-    lead: 'Tools I love, technologies I explore.',
+    lead: 'Elements of my dev & design toolkit — arranged like a periodic table!',
     groups: [
-      { category: 'Languages', items: ['C', 'C++', 'JavaScript', 'Python'] },
-      { category: 'Web Dev', items: ['HTML', 'CSS', 'React', 'Tailwind'] },
-      { category: 'Tools & Platforms', items: ['Git', 'GitHub', 'Supabase', 'Figma'] },
-      { category: 'Others', items: ['AI/ML', 'Web3', 'Blockchain'] },
-      { category: 'Creative', items: ['Drawing', 'UI/UX Design'] },
+      {
+        category: 'Languages',
+        tone: 'lang',
+        elements: [
+          { num: '01', sym: 'C', name: 'C' },
+          { num: '02', sym: 'C++', name: 'Cpp' },
+          { num: '03', sym: 'JS', name: 'JavaScript' },
+          { num: '04', sym: 'Ht', name: 'HTML' },
+          { num: '05', sym: 'Cs', name: 'CSS' },
+        ],
+      },
+      {
+        category: 'Tools & Design',
+        tone: 'tool',
+        elements: [
+          { num: '06', sym: 'Fg', name: 'Figma' },
+          { num: '07', sym: 'Cv', name: 'Canva' },
+          { num: '08', sym: 'Gt', name: 'Git' },
+          { num: '09', sym: 'Gh', name: 'GitHub' },
+          { num: '10', sym: 'Sb', name: 'Supabase' },
+        ],
+      },
     ],
     type: 'skills',
   },
@@ -238,6 +260,87 @@ export const PORTFOLIO_SECTIONS = {
       { icon: '📍', label: 'Location', value: 'India ♡', href: null },
     ],
     type: 'contact',
+  },
+  academics: {
+    badge: 'Library Bookshelf • Academics',
+    title: 'My Academic Roadmap ♡',
+    motto: 'Learning today,\nBuilding tomorrow...',
+    milestones: [
+      {
+        id: 'school',
+        icon: '🏫',
+        title: 'High Schooling',
+        years: '(2022 – 2024)',
+        place: "Binodini Girls' High School",
+        desc: 'Curiosity, chaos and a love for learning ♡',
+        marksTitle: "Binodini Girls' High School • Marks",
+        tabs: [
+          {
+            id: '10th',
+            label: 'Class 10th',
+            items: [
+              { label: 'Board Exam', value: 'Class 10th' },
+              { label: 'Percentage', value: '88%' },
+              { label: 'School', value: "Binodini Girls' High School" },
+            ],
+          },
+          {
+            id: '12th',
+            label: 'Class 12th',
+            items: [
+              { label: 'Board Exam', value: 'Class 12th' },
+              { label: 'Percentage', value: '93%' },
+              { label: 'School', value: "Binodini Girls' High School" },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'drop',
+        icon: '🌱',
+        title: 'Drop Year',
+        years: '(2024 – 2025)',
+        place: 'Prepared Online',
+        desc: 'Resilience, self-study and gearing up stronger ♡',
+        marksTitle: 'Drop Year (Prepared Online) • Scores',
+        marks: [
+          { label: 'JEE Mains', value: '91.379 percentile' },
+          { label: 'Mode', value: 'Prepared Online' },
+        ],
+      },
+      {
+        id: 'college',
+        icon: '🎓',
+        title: 'B.Tech CSE',
+        years: '(2025 – Present)',
+        place: 'Academy of Technology',
+        desc: 'Coding, collaborating and chasing big dreams ♡',
+        marksTitle: 'Academy of Technology • B.Tech CSE',
+        tabs: [
+          {
+            id: 'sem1',
+            label: '1st Sem',
+            items: [
+              { label: 'Semester', value: '1st Semester' },
+              { label: 'SGPA', value: '8.134' },
+              { label: 'College', value: 'Academy of Technology (CSE)' },
+            ],
+          },
+          {
+            id: 'sem2',
+            label: '2nd Sem',
+            items: [
+              { label: 'Semester', value: '2nd Semester' },
+              { label: 'SGPA', value: '8.78' },
+              { label: 'College', value: 'Academy of Technology (CSE)' },
+            ],
+          },
+        ],
+      },
+    ],
+    futureEndText: 'Many more in future... ♡',
+    stickyNote: 'On this journey...\nAlways excited! ♡',
+    type: 'academics',
   },
   coffee: {
     badge: '404 • Nap Time',

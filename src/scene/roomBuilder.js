@@ -6,6 +6,7 @@ import {
   createPosterTexture,
   createProjectArtTexture,
   createRugTexture,
+  createSkillsPeriodicTexture,
   createWindowTexture,
 } from './textures.js';
 
@@ -66,11 +67,16 @@ export function buildCozyRoom(scene) {
     catBody: null,
     steamParticles: [],
     fairyBulbs: [],
+    hangingStars: [],
     windowPaneMat: null,
     dayTextures: {},
     lights: {},
     libraryDoorPivot: null,
     doorTargetAngle: 0,
+    windowLeftPivot: null,
+    windowRightPivot: null,
+    windowOpen: false,
+    windowTargetAngle: 0,
   };
 
   function registerInteractive(obj, stationId, label) {
@@ -443,26 +449,66 @@ export function buildCozyRoom(scene) {
   libLight.position.set(-9.5, 4.1, -0.3);
   scene.add(libLight);
 
-  // Tall Library Bookcases along back & front library walls
+  // Tall Aesthetic Library Bookcases along back & front library walls
   function makeBookcase(x, z, rotY = 0) {
     const bc = new THREE.Group();
     bc.position.set(x, 0, z);
     bc.rotation.y = rotY;
-    const frame = addOutlineBox(2.6, 3.2, 0.55, 0x9c6e49);
-    frame.position.y = 1.6;
-    bc.add(frame);
 
-    const spineColors = [0xd97c6c, 0x7f9a71, 0x6c8299, 0xe6b35c, 0xb88ea8];
-    for (let shelf = 0; shelf < 3; shelf++) {
-      const sy = 0.65 + shelf * 0.85;
-      for (let b = 0; b < 9; b++) {
-        const bh = 0.42 + ((b + shelf) % 3) * 0.08;
-        const book = addOutlineBox(0.18, bh, 0.34, spineColors[(b + shelf) % spineColors.length]);
-        book.position.set(-1.0 + b * 0.25, sy + bh / 2, 0.14);
+    // Back panel + outer wooden frame + crown molding
+    const backPanel = addOutlineBox(2.52, 3.35, 0.08, 0x855a3a);
+    backPanel.position.set(0, 1.675, -0.22);
+    bc.add(backPanel);
+
+    const leftSide = addOutlineBox(0.1, 3.4, 0.56, 0x9c6e49);
+    leftSide.position.set(-1.26, 1.7, 0);
+    bc.add(leftSide);
+
+    const rightSide = addOutlineBox(0.1, 3.4, 0.56, 0x9c6e49);
+    rightSide.position.set(1.26, 1.7, 0);
+    bc.add(rightSide);
+
+    const topCrown = addOutlineBox(2.74, 0.14, 0.64, 0x8f623e);
+    topCrown.position.set(0, 3.42, 0.02);
+    bc.add(topCrown);
+
+    const bottomPlinth = addOutlineBox(2.68, 0.24, 0.6, 0x8f623e);
+    bottomPlinth.position.set(0, 0.12, 0.01);
+    bc.add(bottomPlinth);
+
+    const spineColors = [0xd97c6c, 0x7f9a71, 0x6c8299, 0xe6b35c, 0xb88ea8, 0xf2cfc7];
+    for (let shelf = 0; shelf < 4; shelf++) {
+      const sy = 0.52 + shelf * 0.72;
+      const plank = addOutlineBox(2.44, 0.07, 0.52, 0xa8764f);
+      plank.position.set(0, sy, 0);
+      bc.add(plank);
+
+      for (let b = 0; b < 8; b++) {
+        // Leave space on shelf 2 for a cute mini plant
+        if (shelf === 2 && b >= 6) continue;
+        const bh = 0.38 + ((b + shelf) % 3) * 0.07;
+        const book = addOutlineBox(0.17, bh, 0.32, spineColors[(b + shelf) % spineColors.length]);
+        book.position.set(-0.98 + b * 0.24, sy + 0.035 + bh / 2, 0.04);
+        if (b === 7 && shelf === 1) book.rotation.z = 0.18;
         bc.add(book);
       }
     }
+
+    // Mini potted plant on shelf
+    const shelfPlant = makePottedPlant(0.5);
+    shelfPlant.position.set(0.75, 1.99, 0.05);
+    bc.add(shelfPlant);
+
+    // Warm little bookcase top lamp
+    const sconce = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffc857, emissiveIntensity: 0.9 })
+    );
+    sconce.position.set(0, 3.25, 0.26);
+    bc.add(sconce);
+
     scene.add(bc);
+    registerInteractive(bc, 'academics', 'Library Bookshelf — Click for Academic Roadmap 📚');
   }
   makeBookcase(-8.4, -4.55, 0);
   makeBookcase(-11.4, -4.55, 0);
@@ -621,13 +667,78 @@ export function buildCozyRoom(scene) {
   winGlass.position.z = 0.065;
   winGroup.add(winGlass);
 
-  // Window crossbars
-  const vBar = addOutlineBox(0.07, 2.15, 0.04, 0xfffaf4);
-  vBar.position.z = 0.075;
+  // Window crossbars (behind opening panes)
+  const vBar = addOutlineBox(0.05, 2.15, 0.03, 0xfffaf4);
+  vBar.position.z = 0.072;
   winGroup.add(vBar);
-  const hBar = addOutlineBox(2.75, 0.07, 0.04, 0xfffaf4);
-  hBar.position.z = 0.075;
+  const hBar = addOutlineBox(2.75, 0.05, 0.03, 0xfffaf4);
+  hBar.position.z = 0.072;
   winGroup.add(hBar);
+
+  // Hinged Left & Right Window Shutters (click to open / close)
+  const makeWindowSash = (isLeft) => {
+    const pivot = new THREE.Group();
+    const sashW = 1.37;
+    const sashH = 2.15;
+    pivot.position.set(isLeft ? -1.375 : 1.375, 0, 0.09);
+
+    const offsetX = isLeft ? sashW / 2 : -sashW / 2;
+    const sashFrame = new THREE.Group();
+    sashFrame.position.x = offsetX;
+
+    // Outer wooden sash frame
+    const frameColor = 0xfdf5ec;
+    const topBar = addOutlineBox(sashW, 0.09, 0.05, frameColor);
+    topBar.position.y = sashH / 2 - 0.045;
+    sashFrame.add(topBar);
+    const botBar = addOutlineBox(sashW, 0.09, 0.05, frameColor);
+    botBar.position.y = -sashH / 2 + 0.045;
+    sashFrame.add(botBar);
+    const outerSide = addOutlineBox(0.09, sashH, 0.05, frameColor);
+    outerSide.position.x = isLeft ? -sashW / 2 + 0.045 : sashW / 2 - 0.045;
+    sashFrame.add(outerSide);
+    const innerSide = addOutlineBox(0.09, sashH, 0.05, frameColor);
+    innerSide.position.x = isLeft ? sashW / 2 - 0.045 : -sashW / 2 + 0.045;
+    sashFrame.add(innerSide);
+
+    // Subtle translucent glass tint
+    const pane = new THREE.Mesh(
+      new THREE.PlaneGeometry(sashW - 0.16, sashH - 0.16),
+      new THREE.MeshStandardMaterial({
+        color: 0xfffaf4,
+        transparent: true,
+        opacity: 0.22,
+        roughness: 0.15,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      })
+    );
+    sashFrame.add(pane);
+
+    // Cross muntin bar
+    const midH = addOutlineBox(sashW - 0.14, 0.045, 0.035, frameColor);
+    sashFrame.add(midH);
+
+    // Cute brass handle
+    const handle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.042, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xe6b35c, roughness: 0.35, metalness: 0.6 })
+    );
+    handle.position.set(isLeft ? sashW / 2 - 0.12 : -sashW / 2 + 0.12, -0.05, 0.05);
+    sashFrame.add(handle);
+
+    pivot.add(sashFrame);
+    return pivot;
+  };
+
+  animated.windowLeftPivot = makeWindowSash(true);
+  animated.windowRightPivot = makeWindowSash(false);
+  winGroup.add(animated.windowLeftPivot);
+  winGroup.add(animated.windowRightPivot);
+
+  registerInteractive(winGlass, 'window', 'Click to open window 🪟');
+  registerInteractive(animated.windowLeftPivot, 'window', 'Click to open window 🪟');
+  registerInteractive(animated.windowRightPivot, 'window', 'Click to open window 🪟');
 
   // Wooden Windowsill
   const winSill = addOutlineBox(3.4, 0.1, 0.36, 0xc9966b);
@@ -656,6 +767,77 @@ export function buildCozyRoom(scene) {
 
   scene.add(winGroup);
 
+  // Hanging decorative stars on the window & back wall
+  const makeStarGeometry = (outerR, innerR) => {
+    const shape = new THREE.Shape();
+    const spikes = 5;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const angle = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape, { depth: 0.025, bevelEnabled: false });
+  };
+
+  const starGeoCache = {};
+  const addHangingStar = (x, topY, z, stringLen, size = 0.13, color = 0xffe29a, phase = 0) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, topY, z);
+
+    const cord = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, stringLen, 6),
+      new THREE.MeshBasicMaterial({ color: 0x8f6b58 })
+    );
+    cord.position.y = -stringLen / 2;
+    pivot.add(cord);
+
+    const key = size.toFixed(2);
+    if (!starGeoCache[key]) starGeoCache[key] = makeStarGeometry(size, size * 0.48);
+    const starMat = new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.35,
+      roughness: 0.4,
+      metalness: 0.15,
+    });
+    const star = new THREE.Mesh(starGeoCache[key], starMat);
+    star.position.set(0, -stringLen - size * 0.2, -0.012);
+    pivot.add(star);
+
+    pivot.userData.phase = phase;
+    pivot.userData.starMat = starMat;
+    scene.add(pivot);
+    animated.hangingStars.push(pivot);
+  };
+
+  const wallZ = -roomD / 2 + 0.2;
+  // Stars hanging across the window curtain rod
+  [
+    [-1.12, 4.12, 0.42, 0.13, 0xffe29a],
+    [-0.56, 4.12, 0.78, 0.11, 0xf7c6b7],
+    [0.02, 4.12, 0.52, 0.15, 0xffe29a],
+    [0.58, 4.12, 0.86, 0.11, 0xd8ead2],
+    [1.14, 4.12, 0.48, 0.13, 0xffe29a],
+  ].forEach(([sx, sy, len, sz, col], i) => {
+    addHangingStar(sx, sy, wallZ + 0.04, len, sz, col, i * 0.9);
+  });
+
+  // Stars hanging along the left & right wall above Skills & Contact posters
+  [
+    [-3.7, 4.65, 0.58, 0.12, 0xffe29a],
+    [-2.95, 4.65, 0.36, 0.14, 0xf4d8cf],
+    [-2.2, 4.65, 0.68, 0.11, 0xd8ead2],
+    [2.25, 4.65, 0.64, 0.11, 0xffe29a],
+    [2.95, 4.65, 0.38, 0.14, 0xf7c6b7],
+    [3.65, 4.65, 0.56, 0.12, 0xffe29a],
+  ].forEach(([sx, sy, len, sz, col], i) => {
+    addHangingStar(sx, sy, wallZ - 0.04, len, sz, col, 1.5 + i * 0.8);
+  });
+
   // Polaroid-style Contact Me Poster beside the window on the back wall
   const wallContactPoster = new THREE.Group();
   wallContactPoster.position.set(2.95, 2.68, -roomD / 2 + 0.08);
@@ -673,6 +855,24 @@ export function buildCozyRoom(scene) {
 
   scene.add(wallContactPoster);
   registerInteractive(wallContactPoster, 'contact', 'Contact Me ♡ — Click to open');
+
+  // Periodic Table of Skills Poster on the left side of the back-wall window
+  const wallSkillsPoster = new THREE.Group();
+  wallSkillsPoster.position.set(-2.95, 2.68, -roomD / 2 + 0.08);
+  wallSkillsPoster.rotation.z = 0.03;
+
+  const skillsBacking = addOutlineBox(1.64, 2.02, 0.04, 0xfff8ef);
+  wallSkillsPoster.add(skillsBacking);
+
+  const skillsFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.58, 1.94),
+    new THREE.MeshStandardMaterial({ map: createSkillsPeriodicTexture(), roughness: 0.75 })
+  );
+  skillsFace.position.z = 0.024;
+  wallSkillsPoster.add(skillsFace);
+
+  scene.add(wallSkillsPoster);
+  registerInteractive(wallSkillsPoster, 'skills', 'Periodic Table of Skills — Click to open');
 
   // --- RIGHT WALL: Standing Canvas Easel ("My Memory Wall") + Contact Desk ---
 

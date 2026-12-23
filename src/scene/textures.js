@@ -423,3 +423,117 @@ export function createContactPosterTexture() {
 
   return toTexture(canvas);
 }
+
+export function createSkillsPeriodicTexture() {
+  const { canvas, ctx } = makeCanvas(460, 560);
+  ctx.fillStyle = '#fff8ef';
+  ctx.fillRect(0, 0, 460, 560);
+
+  ctx.strokeStyle = '#432c24';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(10, 10, 440, 540);
+
+  // Cute pastel tape at top
+  ctx.fillStyle = '#d7e5cf';
+  ctx.fillRect(170, 0, 120, 28);
+  ctx.strokeStyle = '#432c24';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(170, 0, 120, 28);
+
+  ctx.fillStyle = '#432c24';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 44px "Caveat", cursive, sans-serif';
+  ctx.fillText('Periodic Table of Skills', 230, 74);
+
+  const drawRow = (title, elements, startY, fill) => {
+    ctx.fillStyle = '#6b4d42';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 18px "Quicksand", sans-serif';
+    ctx.fillText(title, 34, startY);
+
+    const tileW = 74;
+    const tileH = 92;
+    const gap = 8;
+    const badgeColors = {
+      C: '#5C6BC0',
+      'C++': '#00599C',
+      JS: '#F7DF1E',
+      Ht: '#E34F26',
+      Cs: '#1572B6',
+      Fg: '#A259FF',
+      Cv: '#00C4CC',
+      Gt: '#F05032',
+      Gh: '#24292E',
+      Sb: '#3ECF8E',
+    };
+    elements.forEach(([num, sym, name], idx) => {
+      const x = 30 + idx * (tileW + gap);
+      const y = startY + 14;
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = '#432c24';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x, y, tileW, tileH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#6b4d42';
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 11px "Quicksand", sans-serif';
+      ctx.fillText(num, x + 7, y + 16);
+
+      // Colored logo emblem circle
+      const cx = x + tileW / 2;
+      const cy = y + 43;
+      ctx.fillStyle = badgeColors[sym] || '#432c24';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#432c24';
+      ctx.stroke();
+
+      ctx.fillStyle = sym === 'JS' ? '#222222' : '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 14px "Quicksand", sans-serif';
+      ctx.fillText(sym, cx, cy + 5);
+
+      ctx.fillStyle = '#432c24';
+      ctx.font = 'bold 12px "Quicksand", sans-serif';
+      ctx.fillText(name, cx, y + 80);
+    });
+  };
+
+  drawRow(
+    'LANGUAGES',
+    [
+      ['01', 'C', 'C'],
+      ['02', 'C++', 'Cpp'],
+      ['03', 'JS', 'JavaScript'],
+      ['04', 'Ht', 'HTML'],
+      ['05', 'Cs', 'CSS'],
+    ],
+    130,
+    '#f4d8cf'
+  );
+
+  drawRow(
+    'TOOLS & DESIGN',
+    [
+      ['06', 'Fg', 'Figma'],
+      ['07', 'Cv', 'Canva'],
+      ['08', 'Gt', 'Git'],
+      ['09', 'Gh', 'GitHub'],
+      ['10', 'Sb', 'Supabase'],
+    ],
+    295,
+    '#d7e5cf'
+  );
+
+  ctx.fillStyle = '#df8272';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 22px "Caveat", cursive, sans-serif';
+  ctx.fillText('Click to explore elements! ♡', 230, 490);
+
+  return toTexture(canvas);
+}

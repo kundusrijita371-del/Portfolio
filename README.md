@@ -8,7 +8,18 @@ An interactive, cozy 3D room portfolio built with **Three.js** and **Vite**, ins
   - **Horizontal & Vertical Camera Movement**: Navigate smoothly with `WASD` / Arrow keys, on-screen D-Pad (`↑` `↓` `←` `→`), mouse/touch drag to look around, and scroll wheel to zoom.
   - **Day & Cozy Night Mode**: Toggle between warm daylight and cozy night lighting (updates room lights, window sky, and twinkling fairy lights).
   - **Home Desk**: Center desk with laptop, steaming coffee mug, desk lamp, and an animated sleeping ginger cat (click the cat for a coffee-break Easter egg).
-  - **Cozy Back-Wall Window**: Studio window with curtains, windowsill plant, and fairy lights directly behind the desk laptop.
+  - **Cozy Back-Wall Window**: Clickable hinged window shutters (open/close smoothly), curtains, windowsill plant, fairy lights, and gently swaying hanging decorative stars.
+  - **Smooth Swipe & Responsive UI**: Momentum-based drag/swipe inertia on desktop and touch, with responsive layouts across desktop, tablet, and mobile.
+
+- **Academics Roadmap 📚 (Library Bookshelf & Top Bar)**
+  - Clicking **Academics** in the top bar or any bookcase in the library rotates to face the bookshelves and opens the parchment-style **My Academic Roadmap ♡** with clickable milestone pop-ups:
+    - **High Schooling (`2022 – 2024`, Binodini Girls' High School)** — Separate **Class 10th (`88%`)** and **Class 12th (`93%`)** tabs
+    - **Drop Year (`2024 – 2025`, Prepared Online)** — **JEE Mains (`91.379 percentile`)**
+    - **B.Tech CSE (`2025 – Present`, Academy of Technology)** — Separate **1st Sem (`8.134` SGPA)** and **2nd Sem (`8.78` SGPA)** tabs
+    - Ends with **`Many more in future... ♡`**
+
+- **Periodic Table of Skills (Left of Window)**
+  - Taped wall poster and interactive modal displaying brand-colored SVG logos for **Languages** (`C`, `C++`, `JavaScript`, `HTML`, `CSS`) and **Tools & Design** (`Figma`, `Canva`, `Git`, `GitHub`, `Supabase`).
 
 - **Animated Projects Library Room**
   - **Hinged Wooden Door**: Starts closed; swings open smoothly when clicking the door or navigating to **Projects**.

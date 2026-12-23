@@ -16,6 +16,8 @@ export class RoomCameraController {
     this.isDragging = false;
     this.hasDragged = false;
     this.lastPointer = { x: 0, y: 0 };
+    this.velYaw = 0;
+    this.velPitch = 0;
 
     this.flyAnim = null;
     this.lastElevLabel = '';
@@ -42,6 +44,8 @@ export class RoomCameraController {
     this.domElement.addEventListener('pointerdown', (e) => {
       this.isDragging = true;
       this.hasDragged = false;
+      this.velYaw = 0;
+      this.velPitch = 0;
       this.lastPointer = { x: e.clientX, y: e.clientY };
       this.flyAnim = null;
     });
@@ -53,12 +57,21 @@ export class RoomCameraController {
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.hasDragged = true;
       this.lastPointer = { x: e.clientX, y: e.clientY };
 
-      this._rotateView(-dx * 0.0042, -dy * 0.0032);
+      const sensitivityX = e.pointerType === 'touch' ? 0.0046 : 0.0036;
+      const sensitivityY = e.pointerType === 'touch' ? 0.0036 : 0.0028;
+      const dyaw = -dx * sensitivityX;
+      const dpitch = -dy * sensitivityY;
+
+      this._rotateView(dyaw, dpitch);
+      this.velYaw = dyaw;
+      this.velPitch = dpitch;
     });
 
-    window.addEventListener('pointerup', () => {
+    const endDrag = () => {
       this.isDragging = false;
-    });
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 
     this.domElement.addEventListener(
       'wheel',
@@ -77,7 +90,11 @@ export class RoomCameraController {
   setDpad(x, y) {
     this.dpadMove.x = x;
     this.dpadMove.y = y;
-    if (x !== 0 || y !== 0) this.flyAnim = null;
+    if (x !== 0 || y !== 0) {
+      this.flyAnim = null;
+      this.velYaw = 0;
+      this.velPitch = 0;
+    }
   }
 
   _rotateView(yawDelta, pitchDelta) {
@@ -101,6 +118,8 @@ export class RoomCameraController {
   }
 
   flyTo(posArr, targetArr) {
+    this.velYaw = 0;
+    this.velPitch = 0;
     this.flyAnim = {
       startPos: this.desiredPos.clone(),
       startTarget: this.desiredTarget.clone(),
@@ -111,6 +130,19 @@ export class RoomCameraController {
   }
 
   update(dt) {
+    // Apply smooth swipe momentum/inertia after releasing pointer
+    if (!this.isDragging && !this.flyAnim) {
+      if (Math.abs(this.velYaw) > 0.00005 || Math.abs(this.velPitch) > 0.00005) {
+        this._rotateView(this.velYaw, this.velPitch);
+        const decay = Math.exp(-5.2 * dt);
+        this.velYaw *= decay;
+        this.velPitch *= decay;
+      } else {
+        this.velYaw = 0;
+        this.velPitch = 0;
+      }
+    }
+
     if (this.flyAnim) {
       this.flyAnim.t = Math.min(1, this.flyAnim.t + dt * 0.55);
       const t = this.flyAnim.t;
