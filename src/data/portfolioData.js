@@ -1,6 +1,6 @@
 export const CAMERA_PRESETS = {
   home: {
-    pos: [0.4, 2.55, 5.4],
+    pos: [0.3, 2.45, 3.8],
     target: [0, 1.55, -0.4],
     label: 'Home Desk',
   },
@@ -15,9 +15,9 @@ export const CAMERA_PRESETS = {
     label: 'Projects Library',
   },
   achievements: {
-    pos: [1.8, 2.2, 2.4],
-    target: [1.3, 1.55, -0.3],
-    label: 'Trophy & Bookshelf',
+    pos: [1.4, 2.0, 1.9],
+    target: [4.45, 1.35, 1.6],
+    label: 'Trophy Desk (Side Wall)',
   },
   academics: {
     pos: [-9.8, 1.95, -0.6],
@@ -40,9 +40,9 @@ export const CAMERA_PRESETS = {
     label: 'Creative Side Easel',
   },
   communities: {
-    pos: [2.1, 2.1, 1.8],
-    target: [2.2, 1.9, -4.6],
-    label: 'Communities Board',
+    pos: [-8.2, 2.1, 1.35],
+    target: [-10.1, 1.35, -0.3],
+    label: 'Communities Laptop (Library)',
   },
   contact: {
     pos: [2.4, 2.65, -0.5],
@@ -147,15 +147,63 @@ export const PORTFOLIO_SECTIONS = {
     type: 'projects',
   },
   achievements: {
-    badge: 'Achievements',
+    badge: 'Achievements & Certificates',
     title: 'Achievements ♡',
-    lead: 'A journey of learning, building and growing...',
-    items: [
-      '🏆 Top 100 – IIT Bhubaneswar Hackathon',
-      '🚀 SIH – Space Technology (Team Hexacode)',
-      '💡 Ideathon Organizer – Algorand Club',
-      '✨ Active Member – GDG on Campus AOT',
-      '♡ And many more...',
+    lead: 'Here are my few achievements... click any milestone below to open its certificate!',
+    milestones: [
+      {
+        id: 'hackforge',
+        num: 'Milestone 1',
+        icon: '🥉',
+        title: "2nd Runners Up — HackForge'26 (JU)",
+        caption: "2nd Runners up at HackForge'26 JU Hackathon (Team Benchmates, Srijan '26).",
+        cert: '/images/cert-hackforge.jpg',
+      },
+      {
+        id: 'sankalp',
+        num: 'Milestone 2',
+        icon: '🥈',
+        title: '1st Runners Up — SANKALP',
+        caption: '1st Runners up at SANKALP Organised by Algorand Blockchain Club AOT.',
+        cert: '/images/cert-sankalp.jpg',
+      },
+      {
+        id: 'techzephyr',
+        num: 'Milestone 3',
+        icon: '🏆',
+        title: 'Grand Finalists — Tech Zephyr 4.0 (IIT Bhubaneswar)',
+        caption:
+          'We qualified among the Top 100 teams in both the Web Hackathon and AI/ML Hackathon at Tech Zephyr. Due to overlapping schedules, we chose to participate in the Web Hackathon and proudly emerged as Grand Finalists at IIT Bhubaneswar! 🏆🚀',
+        cert: '/images/cert-techzephyr.jpg',
+      },
+    ],
+    participations: [
+      {
+        id: 'idea2impact',
+        num: 'Participation 1',
+        icon: '🚀',
+        title: 'Idea2Impact — E-Summit 2026 (IIT Dhanbad)',
+        caption:
+          'Scored 4 out of 5 in the preliminary round and qualified for the final round of Idea2Impact at IIT Dhanbad.',
+        cert: '/images/cert-idea2impact.jpg',
+      },
+      {
+        id: 'synchronicity',
+        num: 'Participation 2',
+        icon: '⚡',
+        title: 'Synchronicity S2.0',
+        caption: 'Finalist in Synchronicity.',
+        cert: '/images/cert-synchronicity.jpg',
+      },
+      {
+        id: 'techetc',
+        num: 'Participation 3',
+        icon: '🎯',
+        title: 'TECHetc 2K26 — HETC Quiz Competition',
+        caption:
+          'Attended HETC Tech Fest quiz competition and selected within the Top 6 finalists.',
+        cert: '/images/cert-techetc.jpg',
+      },
     ],
     pillars: ['Hackathons', 'Innovation', 'Community', 'Growth'],
     type: 'achievements',
@@ -208,16 +256,18 @@ export const PORTFOLIO_SECTIONS = {
     lead: 'Together is better! More Connections, Bigger Dreams ♡',
     items: [
       {
-        name: 'GDG on Campus AOT',
-        tagline: 'Learn • Build • Grow',
+        name: 'GDGoC AOT',
+        tagline: 'Tech Team Member • Learn • Build • Grow',
       },
       {
         name: 'Algorand Blockchain Club',
-        tagline: 'Explore Web3 & Beyond',
+        tagline: 'Tech Team Member • Explore Web3 & Beyond',
+        idCard: '/images/algorand-id-card.jpg',
+        idCardLabel: 'Algorand Blockchain Club AOT — ID Card',
       },
       {
-        name: 'Tech Events & More...',
-        tagline: 'Ideate • Collaborate • Innovate',
+        name: 'Ingenium College Club',
+        tagline: 'Design Team Member',
       },
     ],
     type: 'communities',

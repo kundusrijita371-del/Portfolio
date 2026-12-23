@@ -546,7 +546,7 @@ export function buildCozyRoom(scene) {
   const libScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.72, 0.44),
     new THREE.MeshStandardMaterial({
-      map: createPosterTexture('Projects Library', 'Nexus • Tic tac toe • To do list • Liferpg', '#dbe7f2'),
+      map: createPosterTexture('Communities ♡', 'GDG on Campus AOT • Algorand • Tech Events', '#dbe7f2'),
       emissive: 0xffe8d6,
       emissiveIntensity: 0.25,
     })
@@ -571,7 +571,7 @@ export function buildCozyRoom(scene) {
   libDesk.add(libChair);
 
   scene.add(libDesk);
-  registerInteractive(libDesk, 'projects', 'Library Laptop Desk — My Projects 💻');
+  registerInteractive(libDesk, 'communities', 'Communities Laptop — Click to open list 📓');
 
   // 4 Project Frames on Library Far Wall: Nexus, Tic tac toe, To do list, Liferpg
   const libraryProjects = [
@@ -920,33 +920,92 @@ export function buildCozyRoom(scene) {
   scene.add(easelGroup);
   registerInteractive(easelGroup, 'memory', 'My Memory Wall ♡ — Click to open');
 
-  // Contact Letter Desk
-  const contactGroup = new THREE.Group();
-  contactGroup.position.set(4.3, 0, 1.6);
-  contactGroup.rotation.y = -Math.PI / 2;
-  const sideTable = addOutlineBox(1.6, 0.95, 0.9, 0xe8d0ba);
-  sideTable.position.y = 0.475;
-  contactGroup.add(sideTable);
+  // Side-Wall Trophy & Achievements Desk
+  const trophyDeskGroup = new THREE.Group();
+  trophyDeskGroup.position.set(4.55, 0, 1.6);
+  trophyDeskGroup.rotation.y = -Math.PI / 2;
 
-  // Envelope with pink heart seal
-  const envelope = addOutlineBox(0.85, 0.06, 0.56, 0xfffaf4);
-  envelope.position.set(0, 0.99, 0.05);
-  envelope.rotation.y = 0.12;
-  contactGroup.add(envelope);
-  const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 12), mat(0xdf8272));
-  seal.position.set(0, 1.03, 0.05);
-  contactGroup.add(seal);
+  const sideTable = addOutlineBox(2.2, 0.92, 0.92, 0xc9966b);
+  sideTable.position.y = 0.46;
+  trophyDeskGroup.add(sideTable);
 
-  const contactPoster = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.4, 0.9),
+  const deskTopRim = addOutlineBox(2.3, 0.08, 1.0, 0xa8764f);
+  deskTopRim.position.y = 0.94;
+  trophyDeskGroup.add(deskTopRim);
+
+  // Helper to build a cute 3D trophy cup on a wooden base
+  const buildTrophy = (x, z, color, scale = 1) => {
+    const t = new THREE.Group();
+    t.position.set(x, 0.98, z);
+
+    const base = addOutlineBox(0.28 * scale, 0.1 * scale, 0.28 * scale, 0x5c4338);
+    base.position.y = 0.05 * scale;
+    t.add(base);
+
+    const metalMat = new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.28,
+      metalness: 0.65,
+    });
+
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032 * scale, 0.055 * scale, 0.16 * scale, 12),
+      metalMat
+    );
+    stem.position.y = 0.18 * scale;
+    t.add(stem);
+
+    const cup = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16 * scale, 0.085 * scale, 0.28 * scale, 16),
+      metalMat
+    );
+    cup.position.y = 0.38 * scale;
+    cup.castShadow = true;
+    t.add(cup);
+
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.155 * scale, 0.018 * scale, 8, 20),
+      metalMat
+    );
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.52 * scale;
+    t.add(rim);
+
+    // Side handles
+    [-1, 1].forEach((dir) => {
+      const handle = new THREE.Mesh(
+        new THREE.TorusGeometry(0.075 * scale, 0.014 * scale, 8, 14, Math.PI),
+        metalMat
+      );
+      handle.position.set(dir * 0.145 * scale, 0.39 * scale, 0);
+      handle.rotation.z = dir * (Math.PI / 2);
+      t.add(handle);
+    });
+
+    return t;
+  };
+
+  // Three gleaming trophies (Center Gold, Left Silver, Right Bronze)
+  trophyDeskGroup.add(buildTrophy(0, 0.08, 0xf2c14e, 1.2));
+  trophyDeskGroup.add(buildTrophy(-0.66, 0.12, 0xd4dce3, 0.92));
+  trophyDeskGroup.add(buildTrophy(0.66, 0.12, 0xd6905c, 0.92));
+
+  // Framed Achievements Plaque on the wall behind the Trophy Desk
+  const achPosterFrame = addOutlineBox(1.9, 1.05, 0.06, 0xa8764f);
+  achPosterFrame.position.set(0, 1.98, -0.45);
+  trophyDeskGroup.add(achPosterFrame);
+
+  const achPoster = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.74, 0.9),
     new THREE.MeshStandardMaterial({
-      map: createPosterTexture("Let's Connect! ♡", 'srijita@gmail.com • GitHub • LinkedIn', '#f2cfc7'),
+      map: createPosterTexture('Here are my few achievements...', 'Click any trophy to explore!', '#f9e3b4'),
     })
   );
-  contactPoster.position.set(0, 1.65, -0.35);
-  contactGroup.add(contactPoster);
-  scene.add(contactGroup);
-  registerInteractive(contactGroup, 'contact', "Let's Connect! — Send a Message 💌");
+  achPoster.position.set(0, 1.98, -0.415);
+  trophyDeskGroup.add(achPoster);
+
+  scene.add(trophyDeskGroup);
+  registerInteractive(trophyDeskGroup, 'achievements', 'Achievements Trophy Desk — Click to view 🏆');
 
   // --- Potted Plants in Room Corners ---
   const p1 = makePottedPlant(1.3);
@@ -960,6 +1019,147 @@ export function buildCozyRoom(scene) {
   const p3 = makePottedPlant(0.95);
   p3.position.set(-4.3, 0, 3.3);
   scene.add(p3);
+
+  // --- FRONT WALL (z = +5.0) & Ceiling so turning around feels cozy & full ---
+  const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), wallMat);
+  frontWall.rotation.y = Math.PI;
+  frontWall.position.set(0, roomH / 2, roomD / 2);
+  frontWall.receiveShadow = true;
+  scene.add(frontWall);
+
+  const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(roomW, 1.05, 0.08), wainscotMat);
+  frontTrim.position.set(0, 0.525, roomD / 2 - 0.04);
+  scene.add(frontTrim);
+
+  // Cozy warm ceiling with wooden beams
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(roomW + libW, roomD), mat(0xfbf3ea, 0.95));
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.set(-libW / 2, roomH, 0);
+  scene.add(ceiling);
+
+  [-2.5, 0.5, 3.5].forEach((bx) => {
+    const beam = addOutlineBox(0.2, 0.16, roomD, 0xc9966b);
+    beam.position.set(bx, roomH - 0.08, 0);
+    scene.add(beam);
+  });
+
+  // --- COZY BED (Front-Right corner) ---
+  const bedGroup = new THREE.Group();
+  bedGroup.position.set(2.9, 0, 3.85);
+  bedGroup.rotation.y = Math.PI;
+
+  // Wooden bed frame + headboard
+  const bedBase = addOutlineBox(3.0, 0.36, 1.85, 0xb8835a);
+  bedBase.position.y = 0.18;
+  bedGroup.add(bedBase);
+
+  const headboard = addOutlineBox(0.16, 1.35, 1.95, 0x9c6e49);
+  headboard.position.set(-1.5, 0.68, 0);
+  bedGroup.add(headboard);
+
+  // Mattress
+  const mattress = addOutlineBox(2.85, 0.28, 1.72, 0xfffaf4);
+  mattress.position.set(0.02, 0.48, 0);
+  bedGroup.add(mattress);
+
+  // Soft pastel blush duvet / blanket
+  const duvet = addOutlineBox(1.95, 0.32, 1.76, 0xf2cfc7);
+  duvet.position.set(0.48, 0.52, 0);
+  bedGroup.add(duvet);
+
+  // Folded sage accent throw at foot of bed
+  const throwBlanket = addOutlineBox(0.55, 0.35, 1.78, 0x8ca37d);
+  throwBlanket.position.set(1.18, 0.53, 0);
+  bedGroup.add(throwBlanket);
+
+  // Two fluffy pillows
+  [-0.42, 0.42].forEach((pz) => {
+    const pillow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 16, 12),
+      mat(0xfffdf8, 0.92)
+    );
+    pillow.scale.set(0.85, 0.42, 1.25);
+    pillow.position.set(-1.02, 0.72, pz);
+    pillow.castShadow = true;
+    bedGroup.add(pillow);
+  });
+
+  // Cute plush bunny/cat cushion on bed
+  const plushie = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), mat(0xe8a598, 0.9));
+  plushie.position.set(-0.55, 0.82, 0.28);
+  bedGroup.add(plushie);
+
+  scene.add(bedGroup);
+
+  // --- BEDSIDE NIGHTSTAND + WARM LAMP ---
+  const nightstand = new THREE.Group();
+  nightstand.position.set(0.65, 0, 4.35);
+  const nsBody = addOutlineBox(0.75, 0.72, 0.65, 0xc9966b);
+  nsBody.position.y = 0.36;
+  nightstand.add(nsBody);
+
+  const nsDrawer = addOutlineBox(0.6, 0.24, 0.04, 0xa8764f);
+  nsDrawer.position.set(0, 0.44, -0.33);
+  nightstand.add(nsDrawer);
+
+  const nsLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.2, 12), mat(0xfffaf4));
+  nsLampBase.position.y = 0.82;
+  nightstand.add(nsLampBase);
+
+  const nsLampShade = new THREE.Mesh(
+    new THREE.ConeGeometry(0.22, 0.24, 16, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: 0xf4d8cf,
+      emissive: 0xffc87a,
+      emissiveIntensity: 0.45,
+      side: THREE.DoubleSide,
+    })
+  );
+  nsLampShade.position.y = 1.05;
+  nightstand.add(nsLampShade);
+  scene.add(nightstand);
+
+  // Cozy front wall poster above bed
+  const frontPoster = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 1.15),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('Dream Big ♡', 'Code • Create • Rest • Repeat', '#e8d9f0'),
+    })
+  );
+  frontPoster.rotation.y = Math.PI;
+  frontPoster.position.set(2.9, 2.75, roomD / 2 - 0.05);
+  scene.add(frontPoster);
+
+  // --- COZY READING POUF / BEANBAG (Front-Left corner) ---
+  const pouf = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), mat(0xdf8272, 0.92));
+  pouf.scale.set(1.15, 0.65, 1.1);
+  pouf.position.set(-2.35, 0.34, 4.05);
+  pouf.castShadow = true;
+  pouf.receiveShadow = true;
+  scene.add(pouf);
+
+  const sideStool = new THREE.Group();
+  sideStool.position.set(-3.35, 0, 4.2);
+  const stoolTop = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 16), mat(0xb8835a));
+  stoolTop.position.y = 0.56;
+  sideStool.add(stoolTop);
+  const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.52, 12), mat(0x8f623e));
+  stoolLeg.position.y = 0.26;
+  sideStool.add(stoolLeg);
+  const miniBook = addOutlineBox(0.36, 0.08, 0.28, 0x7f9a71);
+  miniBook.position.y = 0.64;
+  sideStool.add(miniBook);
+  scene.add(sideStool);
+
+  const frontShelfPoster = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.7, 1.05),
+    new THREE.MeshStandardMaterial({
+      map: createPosterTexture('Stay Curious ✨', 'Coffee, Novels & Good Vibes', '#d7e5cf'),
+    })
+  );
+  frontShelfPoster.rotation.y = Math.PI;
+  frontShelfPoster.position.set(-2.1, 2.55, roomD / 2 - 0.05);
+  scene.add(frontShelfPoster);
 
   return { interactiveObjects, animated };
 }

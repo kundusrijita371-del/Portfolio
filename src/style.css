@@ -42,11 +42,18 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -1414,6 +1421,282 @@ dialog#station-dialog::backdrop {
   color: var(--sage);
 }
 
+/* Ruled Notebook Page (Communities) */
+.ruled-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  background-color: var(--bg-soft);
+  background-image:
+    linear-gradient(90deg, transparent 58px, color-mix(in srgb, var(--accent) 55%, transparent) 58px, color-mix(in srgb, var(--accent) 55%, transparent) 60px, transparent 60px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 35px,
+      color-mix(in srgb, var(--ink) 16%, transparent) 35px,
+      color-mix(in srgb, var(--ink) 16%, transparent) 36px
+    );
+  border: 2.5px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 5px 6px 0 var(--shadow);
+  padding: 18px 18px 22px 8px;
+  min-height: 290px;
+}
+
+.ruled-holes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.ruled-holes span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  border: 2px solid var(--border);
+  box-shadow: inset 1px 1px 2px var(--shadow);
+}
+
+.ruled-content {
+  padding-left: 34px;
+}
+
+.ruled-lead {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 36px;
+  color: var(--accent-strong);
+}
+
+.ruled-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.ruled-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.5;
+  padding-bottom: 10px;
+}
+
+.ruled-num {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  min-width: 28px;
+}
+
+.ruled-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.ruled-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.id-card-btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.8px solid var(--border);
+  background: var(--surface-pill);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--shadow);
+  min-height: 28px;
+}
+
+.id-card-btn:hover {
+  transform: translateY(-1px);
+}
+
+.id-card-popup {
+  margin: 16px auto 0;
+  max-width: 360px;
+  padding: 12px 14px 14px;
+  background: var(--surface-card);
+  border: 2.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 5px 6px 0 var(--shadow);
+}
+
+.id-card-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.id-card-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+}
+
+/* Achievements Milestones & Certificate Viewer */
+.ach-section-heading {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+}
+
+.participation-badge {
+  background: color-mix(in srgb, var(--sage) 28%, var(--surface-card));
+}
+
+.milestones-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.milestone-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.milestone-card-btn:hover {
+  transform: translateY(-3px);
+  background: var(--surface-card);
+}
+
+.milestone-badge {
+  padding: 3px 10px;
+  background: var(--surface-pill);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.milestone-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.84rem;
+}
+
+.milestone-cta {
+  margin-top: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.cert-popup {
+  margin-top: 18px;
+  padding: 14px 16px 16px;
+  background: var(--bg-soft);
+  border: 2.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 5px 6px 0 var(--shadow);
+}
+
+.cert-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 0.96rem;
+}
+
+.cert-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+}
+
+.cert-caption {
+  margin: 12px 0 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+@media (max-width: 780px) {
+  .milestones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ruled-text strong {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.ruled-text span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.ruled-footer {
+  margin: 18px 0 0;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 480px) {
+  .ruled-page {
+    grid-template-columns: 24px 1fr;
+    background-image:
+      linear-gradient(90deg, transparent 36px, color-mix(in srgb, var(--accent) 55%, transparent) 36px, color-mix(in srgb, var(--accent) 55%, transparent) 38px, transparent 38px),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 35px,
+        color-mix(in srgb, var(--ink) 16%, transparent) 35px,
+        color-mix(in srgb, var(--ink) 16%, transparent) 36px
+      );
+    padding: 14px 12px 18px 6px;
+  }
+  .ruled-holes span {
+    width: 11px;
+    height: 11px;
+  }
+  .ruled-content {
+    padding-left: 20px;
+  }
+}
+
 @media (max-width: 960px) {
   .top-bar {
     width: calc(100vw - 16px);
@@ -1438,7 +1721,7 @@ dialog#station-dialog::backdrop {
 
 @media (max-width: 720px) {
   .top-bar {
-    top: 8px;
+    top: max(8px, env(safe-area-inset-top));
     padding: 6px 10px;
     border-radius: 18px;
     flex-wrap: wrap;
@@ -1457,45 +1740,48 @@ dialog#station-dialog::backdrop {
     width: 100%;
     padding-bottom: 2px;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
   .nav-pill {
     font-size: 0.8rem;
-    padding: 5px 10px;
+    padding: 6px 11px;
+    min-height: 32px;
   }
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
   }
   .hero-card {
     display: none;
   }
   .hud-left {
-    bottom: 12px;
-    left: 10px;
-    max-width: calc(100vw - 150px);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    max-width: calc(100vw - 156px);
     gap: 6px;
   }
   .elevation-pill {
     font-size: 0.74rem;
-    padding: 4px 10px;
+    padding: 5px 10px;
   }
   .mini-pill {
-    font-size: 0.72rem;
-    padding: 5px 9px;
+    font-size: 0.74rem;
+    padding: 6px 10px;
+    min-height: 32px;
   }
   .hud-controls {
-    bottom: 12px;
-    right: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
   }
   .dpad {
-    grid-template-columns: repeat(3, 34px);
-    grid-template-rows: repeat(3, 34px);
-    gap: 3px;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
+    gap: 4px;
     padding: 6px;
     border-radius: 14px;
   }
   .dpad-btn {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     border-radius: 8px;
   }
   .controls-hint {
@@ -1505,13 +1791,22 @@ dialog#station-dialog::backdrop {
   dialog#station-dialog.dialog-wide,
   dialog#station-dialog.dialog-broad {
     width: calc(100vw - 16px);
-    max-height: 88vh;
+    max-height: 86dvh;
     border-radius: 20px;
+    -webkit-overflow-scrolling: touch;
   }
   dialog#station-dialog.dialog-fullscreen {
     width: calc(100vw - 12px);
-    height: calc(100vh - 12px);
+    height: calc(100dvh - 12px);
     border-radius: 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .project-link-btn,
+  .dialog-close-btn {
+    min-height: 38px;
+  }
+  .dialog-close-btn {
+    min-width: 38px;
   }
   .dialog-shell {
     padding: 16px 14px 20px;

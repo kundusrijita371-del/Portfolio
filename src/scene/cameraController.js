@@ -6,7 +6,7 @@ export class RoomCameraController {
     this.domElement = domElement;
     this.onElevationChange = onElevationChange;
 
-    this.pos = new THREE.Vector3(0.4, 2.55, 5.4);
+    this.pos = new THREE.Vector3(0.3, 2.45, 3.8);
     this.target = new THREE.Vector3(0, 1.55, -0.4);
     this.desiredPos = this.pos.clone();
     this.desiredTarget = this.target.clone();
@@ -15,6 +15,7 @@ export class RoomCameraController {
     this.dpadMove = { x: 0, y: 0 };
     this.isDragging = false;
     this.hasDragged = false;
+    this.pointerDownPos = { x: 0, y: 0 };
     this.lastPointer = { x: 0, y: 0 };
     this.velYaw = 0;
     this.velPitch = 0;
@@ -46,6 +47,7 @@ export class RoomCameraController {
       this.hasDragged = false;
       this.velYaw = 0;
       this.velPitch = 0;
+      this.pointerDownPos = { x: e.clientX, y: e.clientY };
       this.lastPointer = { x: e.clientX, y: e.clientY };
       this.flyAnim = null;
     });
@@ -54,8 +56,15 @@ export class RoomCameraController {
       if (!this.isDragging) return;
       const dx = e.clientX - this.lastPointer.x;
       const dy = e.clientY - this.lastPointer.y;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.hasDragged = true;
+      const totalDx = e.clientX - this.pointerDownPos.x;
+      const totalDy = e.clientY - this.pointerDownPos.y;
+      const dragThreshold = e.pointerType === 'touch' ? 10 : 5;
+      if (Math.hypot(totalDx, totalDy) > dragThreshold) {
+        this.hasDragged = true;
+      }
       this.lastPointer = { x: e.clientX, y: e.clientY };
+
+      if (!this.hasDragged) return;
 
       const sensitivityX = e.pointerType === 'touch' ? 0.0046 : 0.0036;
       const sensitivityY = e.pointerType === 'touch' ? 0.0036 : 0.0028;
@@ -110,7 +119,7 @@ export class RoomCameraController {
     const oldY = this.desiredPos.y;
     this.desiredPos.x = THREE.MathUtils.clamp(this.desiredPos.x, -11.6, 3.7);
     this.desiredPos.y = THREE.MathUtils.clamp(this.desiredPos.y, 1.05, 4.35);
-    this.desiredPos.z = THREE.MathUtils.clamp(this.desiredPos.z, -2.9, 5.7);
+    this.desiredPos.z = THREE.MathUtils.clamp(this.desiredPos.z, -2.9, 4.25);
 
     // Keep target vertical shift consistent when clamping Y
     const dy = this.desiredPos.y - oldY;

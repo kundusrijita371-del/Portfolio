@@ -125,10 +125,48 @@ export function createDialogManager(onNavigateStation) {
       case 'achievements':
         return `
           <p class="dialog-lead">${section.lead}</p>
-          <ul class="check-list">
-            ${section.items.map((a) => `<li>${a}</li>`).join('')}
-          </ul>
-          <div class="tag-row" style="margin-top: 14px;">
+          <h2 class="ach-section-heading">Major Milestones 🏆</h2>
+          <div class="milestones-grid">
+            ${section.milestones
+              .map(
+                (m) => `
+              <button type="button" class="doodle-card milestone-card-btn" data-cert-id="${m.id}">
+                <span class="milestone-badge">${m.icon} ${m.num}</span>
+                <h2>${m.title}</h2>
+                <p class="milestone-preview">${m.caption}</p>
+                <span class="milestone-cta">View Certificate ↗</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <h2 class="ach-section-heading" style="margin-top: 22px;">Participation Certificates 📜</h2>
+          <div class="milestones-grid">
+            ${section.participations
+              .map(
+                (m) => `
+              <button type="button" class="doodle-card milestone-card-btn participation-card-btn" data-cert-id="${m.id}">
+                <span class="milestone-badge participation-badge">${m.icon} ${m.num}</span>
+                <h2>${m.title}</h2>
+                <p class="milestone-preview">${m.caption}</p>
+                <span class="milestone-cta">View Certificate ↗</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div id="cert-popup" class="cert-popup" hidden role="region" aria-live="polite">
+            <div class="cert-popup-head">
+              <strong id="cert-popup-title">Certificate</strong>
+              <button type="button" id="cert-popup-close" class="marks-close-btn" aria-label="Close certificate">✕</button>
+            </div>
+            <img id="cert-popup-img" class="cert-img" src="" alt="" />
+            <p id="cert-popup-caption" class="cert-caption"></p>
+          </div>
+
+          <div class="tag-row" style="margin-top: 16px;">
             ${section.pillars.map((p) => `<span class="tag-chip">📚 ${p}</span>`).join('')}
           </div>
         `;
@@ -173,18 +211,44 @@ export function createDialogManager(onNavigateStation) {
 
       case 'communities':
         return `
-          <p class="dialog-lead">${section.lead}</p>
-          <div class="cards-grid">
-            ${section.items
-              .map(
-                (c) => `
-              <div class="doodle-card">
-                <h2>${c.name}</h2>
-                <p>${c.tagline}</p>
-              </div>
-            `
-              )
-              .join('')}
+          <div class="ruled-page">
+            <div class="ruled-holes" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="ruled-content">
+              <p class="ruled-lead">${section.lead}</p>
+              <ol class="ruled-list">
+                ${section.items
+                  .map(
+                    (c, idx) => `
+                  <li class="ruled-entry">
+                    <span class="ruled-num">0${idx + 1}.</span>
+                    <div class="ruled-text">
+                      <div class="ruled-title-row">
+                        <strong>${c.name}</strong>
+                        ${
+                          c.idCard
+                            ? `<button type="button" class="id-card-btn" data-id-card="${c.idCard}" data-id-label="${c.idCardLabel || c.name}">See ID Card</button>`
+                            : ''
+                        }
+                      </div>
+                      <span>${c.tagline}</span>
+                    </div>
+                  </li>
+                `
+                  )
+                  .join('')}
+              </ol>
+              <p class="ruled-footer">More connections, bigger dreams ♡</p>
+            </div>
+          </div>
+
+          <div id="id-card-popup" class="id-card-popup" hidden role="region" aria-live="polite">
+            <div class="id-card-popup-head">
+              <strong id="id-card-popup-title">ID Card</strong>
+              <button type="button" id="id-card-popup-close" class="marks-close-btn" aria-label="Close ID card">✕</button>
+            </div>
+            <img id="id-card-popup-img" class="id-card-img" src="" alt="" />
           </div>
         `;
 
@@ -375,7 +439,7 @@ export function createDialogManager(onNavigateStation) {
     const section = PORTFOLIO_SECTIONS[stationId];
     if (!section) return;
     dialog.classList.toggle('dialog-wide', stationId === 'about' || stationId === 'projects');
-    dialog.classList.toggle('dialog-broad', stationId === 'contact' || stationId === 'academics');
+    dialog.classList.toggle('dialog-broad', stationId === 'contact' || stationId === 'academics' || stationId === 'achievements');
     dialog.classList.toggle('dialog-fullscreen', stationId === 'memory');
     badgeEl.textContent = section.badge;
     titleEl.textContent = section.title;
@@ -386,6 +450,56 @@ export function createDialogManager(onNavigateStation) {
         open(`project-${btn.dataset.openProject}`);
       });
     });
+
+    const certPopup = bodyEl.querySelector('#cert-popup');
+    if (certPopup) {
+      const certTitle = bodyEl.querySelector('#cert-popup-title');
+      const certImg = bodyEl.querySelector('#cert-popup-img');
+      const certCaption = bodyEl.querySelector('#cert-popup-caption');
+      const certClose = bodyEl.querySelector('#cert-popup-close');
+
+      certClose.addEventListener('click', () => {
+        certPopup.hidden = true;
+      });
+
+      bodyEl.querySelectorAll('[data-cert-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const allCerts = [
+            ...PORTFOLIO_SECTIONS.achievements.milestones,
+            ...PORTFOLIO_SECTIONS.achievements.participations,
+          ];
+          const ms = allCerts.find((m) => m.id === btn.dataset.certId);
+          if (!ms) return;
+          certTitle.textContent = `${ms.icon} ${ms.num} — ${ms.title}`;
+          certImg.src = ms.cert;
+          certImg.alt = `${ms.title} Certificate`;
+          certCaption.textContent = ms.caption;
+          certPopup.hidden = false;
+          certPopup.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+    }
+
+    const idPopup = bodyEl.querySelector('#id-card-popup');
+    if (idPopup) {
+      const idTitle = bodyEl.querySelector('#id-card-popup-title');
+      const idImg = bodyEl.querySelector('#id-card-popup-img');
+      const idClose = bodyEl.querySelector('#id-card-popup-close');
+
+      idClose.addEventListener('click', () => {
+        idPopup.hidden = true;
+      });
+
+      bodyEl.querySelectorAll('[data-id-card]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          idTitle.textContent = btn.dataset.idLabel;
+          idImg.src = btn.dataset.idCard;
+          idImg.alt = btn.dataset.idLabel;
+          idPopup.hidden = false;
+          idPopup.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+    }
 
     const marksPopup = bodyEl.querySelector('#marks-popup');
     if (marksPopup) {

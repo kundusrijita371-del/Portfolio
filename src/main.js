@@ -25,7 +25,14 @@ renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf6eadc);
 
-const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 50);
+function getResponsiveFov(aspect) {
+  if (aspect < 0.7) return 76;
+  if (aspect < 1.0) return 66;
+  return 52;
+}
+
+const initialAspect = window.innerWidth / window.innerHeight;
+const camera = new THREE.PerspectiveCamera(getResponsiveFov(initialAspect), initialAspect, 0.1, 50);
 
 const { interactiveObjects, animated } = buildCozyRoom(scene);
 
@@ -37,7 +44,7 @@ function navigateTo(stationId) {
   const preset = CAMERA_PRESETS[stationId];
   if (!preset) return;
 
-  if (stationId === 'projects' || stationId === 'academics') {
+  if (stationId === 'projects' || stationId === 'academics' || stationId === 'communities') {
     animated.doorTargetAngle = -Math.PI * 0.58;
   } else if (stationId === 'home') {
     animated.doorTargetAngle = 0;
@@ -65,7 +72,15 @@ document.querySelectorAll('[data-nav]').forEach((el) => {
   el.addEventListener('click', () => {
     const targetId = el.dataset.nav;
     navigateTo(targetId);
-    if (targetId === 'about' || targetId === 'contact' || targetId === 'memory' || targetId === 'academics' || targetId === 'skills') {
+    if (
+      targetId === 'about' ||
+      targetId === 'contact' ||
+      targetId === 'memory' ||
+      targetId === 'academics' ||
+      targetId === 'skills' ||
+      targetId === 'communities' ||
+      targetId === 'achievements'
+    ) {
       setTimeout(() => dialogManager.open(targetId), 650);
     }
   });
@@ -130,20 +145,23 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let hoveredStation = null;
 
+function getHitStation(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(interactiveObjects, false);
+  return hits.length > 0 ? hits[0].object : null;
+}
+
 canvas.addEventListener('pointermove', (e) => {
-  if (controller.isDragging) {
+  if (e.pointerType === 'touch' || controller.isDragging) {
     hoverLabel.hidden = true;
     return;
   }
-  const rect = canvas.getBoundingClientRect();
-  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  const hit = getHitStation(e.clientX, e.clientY);
 
-  raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(interactiveObjects, false);
-
-  if (hits.length > 0) {
-    const hit = hits[0].object;
+  if (hit) {
     hoveredStation = hit.userData.stationId;
     hoverLabel.textContent =
       hoveredStation === 'window'
@@ -162,13 +180,17 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 
-canvas.addEventListener('click', () => {
+canvas.addEventListener('click', (e) => {
   if (controller.hasDragged) return;
-  if (hoveredStation === 'library-door') {
+  const hit = getHitStation(e.clientX, e.clientY);
+  const station = hit ? hit.userData.stationId : hoveredStation;
+  if (!station) return;
+
+  if (station === 'library-door') {
     navigateTo('projects');
     return;
   }
-  if (hoveredStation === 'window') {
+  if (station === 'window') {
     animated.windowOpen = !animated.windowOpen;
     animated.windowTargetAngle = animated.windowOpen ? Math.PI * 0.56 : 0;
     hoverLabel.textContent = animated.windowOpen
@@ -177,21 +199,23 @@ canvas.addEventListener('click', () => {
     srAnnouncer.textContent = animated.windowOpen ? 'Window opened' : 'Window closed';
     return;
   }
-  if (hoveredStation === 'academics') {
+  if (station === 'academics') {
     navigateTo('academics');
     setTimeout(() => dialogManager.open('academics'), 700);
     return;
   }
-  if (hoveredStation) {
-    dialogManager.open(hoveredStation);
-  }
+  dialogManager.open(station);
 });
 
 // --- Resize ---
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const aspect = w / h;
+  camera.fov = getResponsiveFov(aspect);
+  camera.aspect = aspect;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(w, h);
 });
 
 // --- Animation Loop ---
