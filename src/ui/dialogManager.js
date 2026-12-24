@@ -40,7 +40,7 @@ export function createDialogManager(onNavigateStation) {
               <img src="${section.image}" alt="Srijita's My Story pixel-art desktop collage showing her journey, things that define her, two sides of her, and what she is currently learning and building" class="desktop-img" />
             </div>
             <div class="desktop-taskbar" aria-hidden="true">
-              <span>♡ Code &amp; Doodles OS</span>
+              <span>♡ The Curious Corner OS</span>
               <span>Learning: DSA by CPP • Building: The Imposter</span>
             </div>
           </div>

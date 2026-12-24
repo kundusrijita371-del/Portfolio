@@ -1,4 +1,4 @@
-# Code & Doodles ♡ — Srijita's 3D Studio Portfolio
+# The Curious Corner ♡ — Srijita's 3D Studio Portfolio
 
 An interactive, cozy 3D room portfolio built with **Three.js** and **Vite**, inspired by hand-drawn pastel studio aesthetics. Explore the room horizontally and vertically, step through the library door to view projects, inspect achievements, browse the full-screen Polaroid Memory Wall, and send a message directly.
 
