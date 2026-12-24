@@ -27,6 +27,25 @@ export function createDialogManager(onNavigateStation) {
 
   function renderBody(section) {
     switch (section.type) {
+      case 'desktop':
+        return `
+          <div class="desktop-frame">
+            <div class="desktop-topbar" aria-hidden="true">
+              <span class="dt-dot dt-red"></span>
+              <span class="dt-dot dt-yellow"></span>
+              <span class="dt-dot dt-green"></span>
+              <span class="dt-title">srijita-desktop — My Story.jpg</span>
+            </div>
+            <div class="desktop-screen">
+              <img src="${section.image}" alt="Srijita's My Story pixel-art desktop collage showing her journey, things that define her, two sides of her, and what she is currently learning and building" class="desktop-img" />
+            </div>
+            <div class="desktop-taskbar" aria-hidden="true">
+              <span>♡ Code &amp; Doodles OS</span>
+              <span>Learning: DSA by CPP • Building: The Imposter</span>
+            </div>
+          </div>
+        `;
+
       case 'home':
         return `
           <p class="dialog-lead">${section.lead}</p>
@@ -440,7 +459,7 @@ export function createDialogManager(onNavigateStation) {
     if (!section) return;
     dialog.classList.toggle('dialog-wide', stationId === 'about' || stationId === 'projects');
     dialog.classList.toggle('dialog-broad', stationId === 'contact' || stationId === 'academics' || stationId === 'achievements');
-    dialog.classList.toggle('dialog-fullscreen', stationId === 'memory');
+    dialog.classList.toggle('dialog-fullscreen', stationId === 'memory' || stationId === 'desktop');
     badgeEl.textContent = section.badge;
     titleEl.textContent = section.title;
     bodyEl.innerHTML = renderBody(section);

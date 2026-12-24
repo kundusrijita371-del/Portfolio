@@ -287,12 +287,14 @@ export function buildCozyRoom(scene) {
   lidBack.position.set(0, 0.28, 0);
   laptopLid.add(lidBack);
 
+  const laptopScreenTex = new THREE.TextureLoader().load('/images/my-story-desktop.jpg');
+  laptopScreenTex.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.76, 0.46),
     new THREE.MeshStandardMaterial({
-      map: createPosterTexture("Hey, I'm Srijita!", 'Developer • Doodler • Dreamer', '#f2cfc7'),
+      map: laptopScreenTex,
       emissive: 0xffe8d6,
-      emissiveIntensity: 0.25,
+      emissiveIntensity: 0.2,
     })
   );
   screen.position.set(0, 0.28, 0.018);
@@ -308,7 +310,7 @@ export function buildCozyRoom(scene) {
 
   laptopGroup.add(laptopLid);
   deskGroup.add(laptopGroup);
-  registerInteractive(laptopGroup, 'home', "Home Desk — Hey, I'm Srijita! ♡");
+  registerInteractive(laptopGroup, 'desktop', "Study Desk Laptop — Open My Story Desktop 💻");
 
   // Cozy Chair in front of desk
   const chair = new THREE.Group();
@@ -324,27 +326,137 @@ export function buildCozyRoom(scene) {
   chair.add(chairStem);
   deskGroup.add(chair);
 
-  // Sleeping Ginger Cat on Desk Left (Coffee Break 404 Easter Egg!)
-  const catGroup = new THREE.Group();
-  catGroup.position.set(-0.95, 1.12, 0.22);
-  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mat(0xe3985b));
-  catBody.scale.set(1.25, 0.75, 0.95);
-  catBody.position.y = 0.14;
-  catBody.castShadow = true;
-  catGroup.add(catBody);
-  animated.catBody = catBody;
+  // Helper to build an adorable 3D Teddy Bear (Brown or Panda!)
+  const makeTeddyBear = (opts) => {
+    const {
+      bodyColor = 0xb97a52,
+      headColor = bodyColor,
+      limbColor = bodyColor,
+      earColor = limbColor,
+      innerEarColor = 0xdfb295,
+      snoutColor = 0xe8c7ae,
+      bellyColor = snoutColor,
+      eyePatchColor = null,
+      bowColor = null,
+      scale = 1,
+    } = opts;
 
-  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), mat(0xe8a76e));
-  catHead.position.set(0.2, 0.18, 0.05);
-  catGroup.add(catHead);
+    const bear = new THREE.Group();
 
-  [-0.06, 0.06].forEach((ez) => {
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 4), mat(0xd98043));
-    ear.position.set(0.2, 0.32, 0.05 + ez);
-    catGroup.add(ear);
+    // Sitting torso
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), mat(bodyColor, 0.92));
+    body.scale.set(1.0, 1.12, 0.92);
+    body.position.y = 0.18;
+    body.castShadow = true;
+    bear.add(body);
+
+    // Belly patch
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), mat(bellyColor, 0.95));
+    belly.scale.set(0.95, 1.08, 0.45);
+    belly.position.set(0, 0.17, 0.13);
+    bear.add(belly);
+
+    // Head
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 16), mat(headColor, 0.92));
+    head.scale.set(1.06, 0.96, 0.98);
+    head.position.set(0, 0.42, 0.01);
+    head.castShadow = true;
+    bear.add(head);
+
+    // Round ears
+    [-0.125, 0.125].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat(earColor, 0.92));
+      ear.position.set(ex, 0.545, -0.01);
+      bear.add(ear);
+
+      if (!eyePatchColor) {
+        const inner = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), mat(innerEarColor, 0.95));
+        inner.position.set(ex, 0.545, 0.035);
+        bear.add(inner);
+      }
+    });
+
+    // Snout & button nose
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), mat(snoutColor, 0.95));
+    snout.scale.set(1.18, 0.85, 0.82);
+    snout.position.set(0, 0.385, 0.135);
+    bear.add(snout);
+
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), mat(0x2a1d19, 0.4));
+    nose.position.set(0, 0.405, 0.185);
+    bear.add(nose);
+
+    // Eyes (with dark panda patches if panda)
+    [-0.062, 0.062].forEach((ex) => {
+      if (eyePatchColor !== null) {
+        const patch = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), mat(eyePatchColor, 0.9));
+        patch.scale.set(0.95, 1.15, 0.45);
+        patch.position.set(ex, 0.445, 0.13);
+        patch.rotation.z = ex < 0 ? 0.25 : -0.25;
+        bear.add(patch);
+      }
+      const eye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.017, 8, 8),
+        mat(eyePatchColor !== null ? 0xffffff : 0x241915, 0.3)
+      );
+      eye.position.set(ex, 0.445, eyePatchColor !== null ? 0.155 : 0.145);
+      bear.add(eye);
+    });
+
+    // Cute arms resting on belly
+    [-0.16, 0.16].forEach((ax) => {
+      const arm = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), mat(limbColor, 0.92));
+      arm.scale.set(0.85, 1.45, 0.85);
+      arm.position.set(ax, 0.24, 0.07);
+      arm.rotation.z = ax < 0 ? 0.45 : -0.45;
+      arm.rotation.x = -0.35;
+      arm.castShadow = true;
+      bear.add(arm);
+    });
+
+    // Chubby sitting feet
+    [-0.1, 0.1].forEach((fx) => {
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), mat(limbColor, 0.92));
+      foot.scale.set(0.92, 0.72, 1.28);
+      foot.position.set(fx, 0.06, 0.13);
+      foot.castShadow = true;
+      bear.add(foot);
+    });
+
+    // Optional cute bow tie
+    if (bowColor !== null) {
+      const bowCenter = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), mat(bowColor, 0.8));
+      bowCenter.position.set(0, 0.31, 0.145);
+      bear.add(bowCenter);
+      [-0.04, 0.04].forEach((bx) => {
+        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.055, 8), mat(bowColor, 0.8));
+        wing.position.set(bx, 0.31, 0.142);
+        wing.rotation.z = bx < 0 ? -Math.PI / 2 : Math.PI / 2;
+        bear.add(wing);
+      });
+    }
+
+    bear.scale.setScalar(scale);
+    return { bear, body };
+  };
+
+  // Cute Panda Teddy Bear on Desk Left (Coffee Break 404 Easter Egg!)
+  const { bear: pandaBear, body: pandaBody } = makeTeddyBear({
+    bodyColor: 0xfffaf4,
+    headColor: 0xfffaf4,
+    limbColor: 0x262121,
+    earColor: 0x262121,
+    snoutColor: 0xfffaf4,
+    bellyColor: 0xfffaf4,
+    eyePatchColor: 0x262121,
+    bowColor: 0xe8a598,
+    scale: 0.78,
   });
-  deskGroup.add(catGroup);
-  registerInteractive(catGroup, 'coffee', 'Sleeping Cat (Click for a surprise 💤)');
+  pandaBear.position.set(-0.98, 1.11, 0.24);
+  pandaBear.rotation.y = 0.42;
+  deskGroup.add(pandaBear);
+  animated.catBody = pandaBody;
+  registerInteractive(pandaBear, 'coffee', 'Cute Panda Teddy Bear (Click for a surprise 🐼)');
 
   // Desk Lamp
   const lamp = new THREE.Group();
@@ -1084,10 +1196,21 @@ export function buildCozyRoom(scene) {
     bedGroup.add(pillow);
   });
 
-  // Cute plush bunny/cat cushion on bed
-  const plushie = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), mat(0xe8a598, 0.9));
-  plushie.position.set(-0.55, 0.82, 0.28);
-  bedGroup.add(plushie);
+  // Cute Brown Teddy Bear sitting on the bed
+  const { bear: bedTeddy } = makeTeddyBear({
+    bodyColor: 0xb5764c,
+    headColor: 0xc28359,
+    limbColor: 0xa66941,
+    earColor: 0xa66941,
+    innerEarColor: 0xe6be9e,
+    snoutColor: 0xeed1b8,
+    bellyColor: 0xeed1b8,
+    bowColor: 0xdf8272,
+    scale: 1.25,
+  });
+  bedTeddy.position.set(-0.52, 0.62, 0.18);
+  bedTeddy.rotation.y = Math.PI * 0.55;
+  bedGroup.add(bedTeddy);
 
   scene.add(bedGroup);
 

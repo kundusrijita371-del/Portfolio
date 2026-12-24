@@ -245,7 +245,7 @@ function animate() {
 
   if (!prefersReducedMotion) {
     if (animated.catBody) {
-      animated.catBody.scale.y = 0.75 + Math.sin(elapsed * 2.1) * 0.04;
+      animated.catBody.scale.y = 1.12 + Math.sin(elapsed * 2.1) * 0.035;
     }
 
     animated.steamParticles.forEach((p) => {

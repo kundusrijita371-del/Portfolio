@@ -52,6 +52,12 @@ export const CAMERA_PRESETS = {
 };
 
 export const PORTFOLIO_SECTIONS = {
+  desktop: {
+    badge: "Srijita's Desktop • My Story ♡",
+    title: 'My Story ♡',
+    image: '/images/my-story-desktop.jpg',
+    type: 'desktop',
+  },
   home: {
     badge: 'Home Desk',
     title: "Hey, I'm Srijita! ♡",
@@ -283,6 +289,10 @@ export const PORTFOLIO_SECTIONS = {
       { id: 4, caption: 'Synchronicity with team "Classmates"', photo: '/images/memory-4.jpg', note: 'Team Classmates!', tilt: '1.8deg' },
       { id: 5, caption: 'The long-awaited IIT wala hackathon, it was! 🥹🔥', photo: '/images/memory-5.jpg', note: 'IIT (ISM) Dhanbad!', tilt: '-1.5deg' },
       { id: 6, caption: 'team WE3 at IIT Dhanbad Ideathon Idea2Impact', photo: '/images/memory-6.jpg', note: 'Team WE3 at IIT Dhanbad!', tilt: '1.2deg' },
+      { id: 7, caption: 'Team WE3 again at web hackathon of Tech Zephyr at IIT Bhubaneswar', photo: '/images/memory-7.jpg', note: 'Tech Zephyr @ IIT Bhubaneswar!', tilt: '-1.8deg' },
+      { id: 8, caption: '❤️', photo: '/images/memory-8.jpg', note: 'IIT Bhubaneswar gate!', tilt: '1.6deg' },
+      { id: 9, caption: '1st runners up at SANKALP (Team BLOCKHEADS)', photo: '/images/memory-9.jpg', note: 'SANKALP @ AOT!', tilt: '-1.4deg' },
+      { id: 10, caption: 'Tech Zephyr was rock', photo: '/images/memory-10.jpg', note: 'Tech Zephyr 4.0!', tilt: '1.5deg' },
     ],
     tags: ['Hackathons', 'College Life', 'Good Times', 'Big Dreams ♡'],
     type: 'memory',
