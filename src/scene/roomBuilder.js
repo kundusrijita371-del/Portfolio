@@ -152,23 +152,29 @@ export function buildCozyRoom(scene) {
   backTrim.position.set(0, 0.525, -roomD / 2 + 0.04);
   scene.add(backTrim);
 
-  const leftWallBack = new THREE.Mesh(new THREE.PlaneGeometry(3.5, roomH), wallMat);
-  leftWallBack.rotation.y = Math.PI / 2;
+  // Solid Double-Sided Dividing Wall between Main Studio and Projects Library (x = -5.5)
+  const dividerThickness = 0.22;
+
+  const leftWallBack = addOutlineBox(dividerThickness, roomH, 3.5, 0xf3e4d3);
   leftWallBack.position.set(-roomW / 2, roomH / 2, -3.25);
-  leftWallBack.receiveShadow = true;
   scene.add(leftWallBack);
 
-  const leftWallFront = new THREE.Mesh(new THREE.PlaneGeometry(4.1, roomH), wallMat);
-  leftWallFront.rotation.y = Math.PI / 2;
+  const leftWallFront = addOutlineBox(dividerThickness, roomH, 4.1, 0xf3e4d3);
   leftWallFront.position.set(-roomW / 2, roomH / 2, 2.95);
-  leftWallFront.receiveShadow = true;
   scene.add(leftWallFront);
 
-  const leftWallTop = new THREE.Mesh(new THREE.PlaneGeometry(2.4, roomH - 3.5), wallMat);
-  leftWallTop.rotation.y = Math.PI / 2;
+  const leftWallTop = addOutlineBox(dividerThickness, roomH - 3.5, 2.4, 0xf3e4d3);
   leftWallTop.position.set(-roomW / 2, 3.5 + (roomH - 3.5) / 2, -0.3);
-  leftWallTop.receiveShadow = true;
   scene.add(leftWallTop);
+
+  // Wainscoting trim on BOTH sides of the dividing wall (Studio side & Library side)
+  const leftTrimBackLib = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 3.5), wainscotMat);
+  leftTrimBackLib.position.set(-roomW / 2 - dividerThickness / 2 - 0.02, 0.525, -3.25);
+  scene.add(leftTrimBackLib);
+
+  const leftTrimFrontLib = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 4.1), wainscotMat);
+  leftTrimFrontLib.position.set(-roomW / 2 - dividerThickness / 2 - 0.02, 0.525, 2.95);
+  scene.add(leftTrimFrontLib);
 
   // Wooden Doorway Frame + Sign into Library
   const doorFrameLeft = addOutlineBox(0.24, 3.5, 0.14, 0xa8764f);
@@ -190,7 +196,7 @@ export function buildCozyRoom(scene) {
     })
   );
   doorSign.rotation.y = Math.PI / 2;
-  doorSign.position.set(-roomW / 2 + 0.08, 4.15, -0.3);
+  doorSign.position.set(-roomW / 2 + dividerThickness / 2 + 0.02, 4.15, -0.3);
   scene.add(doorSign);
   registerInteractive(doorSign, 'library-door', 'Open Projects Library Door 🚪');
 
@@ -237,11 +243,11 @@ export function buildCozyRoom(scene) {
   registerInteractive(doorPivot, 'library-door', 'Projects Library Door (Click to Open 🚪)');
 
   const leftTrimBack = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 3.5), wainscotMat);
-  leftTrimBack.position.set(-roomW / 2 + 0.04, 0.525, -3.25);
+  leftTrimBack.position.set(-roomW / 2 + dividerThickness / 2 + 0.02, 0.525, -3.25);
   scene.add(leftTrimBack);
 
   const leftTrimFront = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 4.1), wainscotMat);
-  leftTrimFront.position.set(-roomW / 2 + 0.04, 0.525, 2.95);
+  leftTrimFront.position.set(-roomW / 2 + dividerThickness / 2 + 0.02, 0.525, 2.95);
   scene.add(leftTrimFront);
 
   const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(roomD, roomH), wallMat);
@@ -1160,28 +1166,28 @@ export function buildCozyRoom(scene) {
   bedGroup.position.set(2.9, 0, 3.85);
   bedGroup.rotation.y = Math.PI;
 
-  // Wooden bed frame + headboard
-  const bedBase = addOutlineBox(3.0, 0.36, 1.85, 0xb8835a);
+  // Wooden bed frame + headboard (all offsets distinct to prevent z-fighting)
+  const bedBase = addOutlineBox(3.0, 0.36, 1.86, 0xb8835a);
   bedBase.position.y = 0.18;
   bedGroup.add(bedBase);
 
-  const headboard = addOutlineBox(0.16, 1.35, 1.95, 0x9c6e49);
-  headboard.position.set(-1.5, 0.68, 0);
+  const headboard = addOutlineBox(0.16, 1.35, 1.96, 0x9c6e49);
+  headboard.position.set(-1.54, 0.675, 0);
   bedGroup.add(headboard);
 
   // Mattress
-  const mattress = addOutlineBox(2.85, 0.28, 1.72, 0xfffaf4);
-  mattress.position.set(0.02, 0.48, 0);
+  const mattress = addOutlineBox(2.84, 0.28, 1.72, 0xfffaf4);
+  mattress.position.set(0.02, 0.5, 0);
   bedGroup.add(mattress);
 
   // Soft pastel blush duvet / blanket
-  const duvet = addOutlineBox(1.95, 0.32, 1.76, 0xf2cfc7);
-  duvet.position.set(0.48, 0.52, 0);
+  const duvet = addOutlineBox(1.88, 0.29, 1.78, 0xf2cfc7);
+  duvet.position.set(0.46, 0.515, 0);
   bedGroup.add(duvet);
 
   // Folded sage accent throw at foot of bed
-  const throwBlanket = addOutlineBox(0.55, 0.35, 1.78, 0x8ca37d);
-  throwBlanket.position.set(1.18, 0.53, 0);
+  const throwBlanket = addOutlineBox(0.56, 0.31, 1.84, 0x8ca37d);
+  throwBlanket.position.set(1.2, 0.525, 0);
   bedGroup.add(throwBlanket);
 
   // Two fluffy pillows
@@ -1242,16 +1248,24 @@ export function buildCozyRoom(scene) {
   nightstand.add(nsLampShade);
   scene.add(nightstand);
 
-  // Cozy front wall poster above bed
-  const frontPoster = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 1.15),
-    new THREE.MeshStandardMaterial({
-      map: createPosterTexture('Dream Big ♡', 'Code • Create • Rest • Repeat', '#e8d9f0'),
-    })
+  // Framed hand-drawn portrait above the bed
+  const bedsideFrameGroup = new THREE.Group();
+  bedsideFrameGroup.position.set(2.9, 2.75, roomD / 2 - 0.06);
+  bedsideFrameGroup.rotation.y = Math.PI;
+
+  const bedsideFrame = addOutlineBox(1.88, 1.5, 0.06, 0xa8764f);
+  bedsideFrameGroup.add(bedsideFrame);
+
+  const bedsideTex = new THREE.TextureLoader().load('/images/bedside-drawing.jpg');
+  bedsideTex.colorSpace = THREE.SRGBColorSpace;
+  const bedsideArt = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.72, 1.34),
+    new THREE.MeshStandardMaterial({ map: bedsideTex, roughness: 0.78 })
   );
-  frontPoster.rotation.y = Math.PI;
-  frontPoster.position.set(2.9, 2.75, roomD / 2 - 0.05);
-  scene.add(frontPoster);
+  bedsideArt.position.z = 0.036;
+  bedsideFrameGroup.add(bedsideArt);
+
+  scene.add(bedsideFrameGroup);
 
   // --- COZY READING POUF / BEANBAG (Front-Left corner) ---
   const pouf = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), mat(0xdf8272, 0.92));
