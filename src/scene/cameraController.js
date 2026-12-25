@@ -153,6 +153,15 @@ export class RoomCameraController {
     }
   }
 
+  stepForward(distance = 1.6) {
+    this.flyAnim = null;
+    this.velYaw = 0;
+    this.velPitch = 0;
+    const forward = new THREE.Vector3(Math.sin(this.desiredYaw), 0, -Math.cos(this.desiredYaw));
+    this.desiredPos.addScaledVector(forward, distance);
+    this._clampBounds();
+  }
+
   _clampBounds() {
     this.desiredPos.x = THREE.MathUtils.clamp(this.desiredPos.x, -11.6, 3.7);
     this.desiredPos.y = THREE.MathUtils.clamp(this.desiredPos.y, 1.05, 4.35);

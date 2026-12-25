@@ -184,7 +184,11 @@ canvas.addEventListener('click', (e) => {
   if (controller.hasDragged) return;
   const hit = getHitStation(e.clientX, e.clientY);
   const station = hit ? hit.userData.stationId : hoveredStation;
-  if (!station) return;
+  if (!station) {
+    // Clicking/tapping empty space in front smoothly walks forward
+    controller.stepForward(1.6);
+    return;
+  }
 
   if (station === 'library-door') {
     navigateTo('projects');
